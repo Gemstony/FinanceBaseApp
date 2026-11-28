@@ -52,6 +52,7 @@ class LoanDetail {
     required this.totalPaid,
     this.firstRepaymentDate,
     this.maturityDate,
+    this.isStale = false,
   });
 
   final LoanSummary summary;
@@ -65,8 +66,12 @@ class LoanDetail {
   final double totalFees;
   final double totalPenalties;
   final double totalPaid;
+  final bool isStale;
 
-  factory LoanDetail.fromJson(Map<String, dynamic> json) {
+  factory LoanDetail.fromJson(
+    Map<String, dynamic> json, {
+    bool isStale = false,
+  }) {
     return LoanDetail(
       summary: LoanSummary.fromJson(json),
       interestRate: _doubleValue(json['interest_rate']),
@@ -79,6 +84,7 @@ class LoanDetail {
       totalFees: _doubleValue(json['total_fees']),
       totalPenalties: _doubleValue(json['total_penalties']),
       totalPaid: _doubleValue(json['total_paid']),
+      isStale: isStale,
     );
   }
 }

@@ -53,10 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.token, 'issued-access-token');
-    expect(
-      find.text('You have pushed the button this many times:'),
-      findsOneWidget,
-    );
+    expect(find.text('Dashboard unavailable'), findsOneWidget);
     expect(authApi.requests, ['login:FB-123:StrongPass1']);
   });
 
@@ -107,10 +104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.token, 'issued-registration-token');
-    expect(
-      find.text('You have pushed the button this many times:'),
-      findsOneWidget,
-    );
+    expect(find.text('Dashboard unavailable'), findsOneWidget);
     expect(authApi.requests, [
       'register:FB-456',
       'verify:FB-456:123456',

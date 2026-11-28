@@ -9,22 +9,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financebaseapp/features/home/presentation/home_page.dart';
+import 'package:financebaseapp/features/home/data/customer_dashboard_api.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+  testWidgets('dashboard displays backend summary values', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomePage(dashboardApi: _FakeDashboardApi(), onOpenSavings: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Your financial snapshot'), findsOneWidget);
+    expect(find.text('1,250.00'), findsNothing);
+    expect(find.text('1250.00'), findsOneWidget);
+    expect(find.text('Savings accounts'), findsOneWidget);
   });
+}
+
+class _FakeDashboardApi implements DashboardApi {
+  @override
+  Future<DashboardSnapshot> load() async => const DashboardSnapshot(
+    totalOutstanding: 1250,
+    savingsBalance: 225,
+    loanCount: 1,
+    savingsAccountCount: 1,
+    nextDue: null,
+    warnings: [],
+    isStale: false,
+    hasData: true,
+  );
 }

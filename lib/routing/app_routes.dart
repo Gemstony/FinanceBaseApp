@@ -10,12 +10,15 @@ import '../features/auth/data/password_reset_flow.dart';
 import '../features/auth/presentation/auth_pages.dart';
 import '../features/documents/presentation/documents_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/home/data/customer_dashboard_api.dart';
 import '../features/loans/data/loan_api.dart';
 import '../features/loans/presentation/loan_pages.dart';
 import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
 import '../features/profile/presentation/profile_pages.dart';
+import '../features/savings/data/savings_api.dart';
+import '../features/savings/presentation/savings_pages.dart';
 
 abstract final class AppRoutes {
   static const login = '/login';
@@ -36,6 +39,8 @@ abstract final class AppRoutes {
   static const loanSchedule = '/loans/:loanId/schedule';
   static const loanRepayments = '/loans/:loanId/repayments';
   static const repayments = '/repayments';
+  static const savings = '/savings';
+  static const savingsTransactions = '/savings/:accountId/transactions';
   static const loading = '/loading';
 
   static String loanDetailPath(int loanId) => '/loans/$loanId';
@@ -43,6 +48,9 @@ abstract final class AppRoutes {
   static String loanSchedulePath(int loanId) => '/loans/$loanId/schedule';
 
   static String loanRepaymentsPath(int loanId) => '/loans/$loanId/repayments';
+
+  static String savingsTransactionsPath(int accountId) =>
+      '/savings/$accountId/transactions';
 }
 
 abstract final class AppRouter {
@@ -51,6 +59,9 @@ abstract final class AppRouter {
     required AuthApi authApi,
     required CustomerAccountApi accountApi,
     LoanApi? loanApi,
+    SavingsApi? savingsApi,
+    DashboardApi? dashboardApi,
+    Future<void> Function()? clearCustomerCache,
     required AccountMediaPicker mediaPicker,
     required PasswordResetFlow passwordResetFlow,
   }) {
@@ -117,9 +128,12 @@ abstract final class AppRouter {
           AppRoutes.loginHistory,
           AppRoutes.loans,
           AppRoutes.repayments,
+          AppRoutes.savings,
         }.contains(location);
         if (!authSession.isAuthenticated &&
-            (isCustomerRoute || location.startsWith('/loans/'))) {
+            (isCustomerRoute ||
+                location.startsWith('/loans/') ||
+                location.startsWith('/savings/'))) {
           return AppRoutes.login;
         }
         return null;
@@ -178,6 +192,7 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.home,
           builder: (context, state) => HomePage(
+            dashboardApi: dashboardApi,
             onOpenProfile: () => context.push(AppRoutes.profile),
             onOpenDocuments: () => context.push(AppRoutes.documents),
             onOpenLoginHistory: () => context.push(AppRoutes.loginHistory),
@@ -187,6 +202,9 @@ abstract final class AppRouter {
             onOpenRepayments: loanApi == null
                 ? null
                 : () => context.push(AppRoutes.repayments),
+            onOpenSavings: savingsApi == null
+                ? null
+                : () => context.push(AppRoutes.savings),
             onSignOut: () async {
               final messenger = ScaffoldMessenger.of(context);
               var serverSignOutFailed = false;
@@ -197,6 +215,11 @@ abstract final class AppRouter {
                     exception.type != ApiErrorType.unauthorized;
               } catch (_) {
                 serverSignOutFailed = true;
+              }
+              try {
+                await clearCustomerCache?.call();
+              } catch (_) {
+                // Cache cleanup must not prevent local sign-out.
               }
               passwordResetFlow.clear();
               try {
@@ -281,6 +304,24 @@ abstract final class AppRouter {
             builder: (context, state) => AllRepaymentsPage(loanApi: loanApi),
           ),
         ],
+        if (savingsApi != null)
+          GoRoute(
+            path: AppRoutes.savings,
+            builder: (context, state) =>
+                SavingsAccountsPage(savingsApi: savingsApi),
+          ),
+        if (savingsApi != null)
+          GoRoute(
+            path: AppRoutes.savingsTransactions,
+            builder: (context, state) => SavingsTransactionsPage(
+              savingsApi: savingsApi,
+              accountId:
+                  int.tryParse(state.pathParameters['accountId'] ?? '') ?? -1,
+              accountNumber: state.extra is String
+                  ? state.extra! as String
+                  : null,
+            ),
+          ),
         GoRoute(
           path: AppRoutes.loading,
           builder: (context, state) => const Scaffold(

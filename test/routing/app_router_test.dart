@@ -75,10 +75,7 @@ void main() {
     router.go(AppRoutes.login);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('You have pushed the button this many times:'),
-      findsOneWidget,
-    );
+    expect(find.text('Dashboard unavailable'), findsOneWidget);
   });
 
   testWidgets('protects profile and document routes from signed-out access', (
@@ -133,7 +130,7 @@ void main() {
       expect(find.byType(BackButton), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.text('Flutter Demo Home Page'), findsOneWidget);
+      expect(find.text('Dashboard unavailable'), findsOneWidget);
     }
   });
 

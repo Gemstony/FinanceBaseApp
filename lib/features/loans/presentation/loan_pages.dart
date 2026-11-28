@@ -50,6 +50,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
   LoanDetail? _loan;
   bool _isLoading = true;
   bool _requestInProgress = false;
+  bool _isStale = false;
   String? _error;
 
   @override
@@ -67,7 +68,12 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
     });
     try {
       final loan = await widget.loanApi.getLoan(widget.loanId);
-      if (mounted) setState(() => _loan = loan);
+      if (mounted) {
+        setState(() {
+          _loan = loan;
+          _isStale = loan.isStale;
+        });
+      }
     } on ApiException catch (exception) {
       if (mounted) setState(() => _error = exception.message);
     } catch (_) {
@@ -99,6 +105,10 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
                   if (_error != null) _InlineRefreshError(message: _error!),
+                  if (_isStale)
+                    const _InlineRefreshError(
+                      message: 'Offline snapshot: saved loan details may be up to 24 hours old.',
+                    ),
                   _LoanSummaryCard(loan: loan.summary),
                   const SizedBox(height: AppSpacing.md),
                   _InfoCard(
@@ -296,6 +306,7 @@ class _PagedLoanRecordsPageState<T> extends State<PagedLoanRecordsPage<T>> {
   bool _isLoadingMore = false;
   bool _hasMore = false;
   bool _requestInProgress = false;
+  bool _isStale = false;
   String? _error;
 
   @override
@@ -325,6 +336,7 @@ class _PagedLoanRecordsPageState<T> extends State<PagedLoanRecordsPage<T>> {
         _items.addAll(result.items);
         _page = result.currentPage;
         _hasMore = result.hasMore;
+        _isStale = result.isStale;
       });
     } on ApiException catch (exception) {
       if (mounted) setState(() => _error = exception.message);
@@ -361,6 +373,10 @@ class _PagedLoanRecordsPageState<T> extends State<PagedLoanRecordsPage<T>> {
                     _InlineRefreshError(
                       message: 'Refresh failed: $_error. Showing loaded data.',
                       onRetry: () => _load(reset: true),
+                    ),
+                  if (_isStale)
+                    const _InlineRefreshError(
+                      message: 'Offline snapshot: saved records may be up to 24 hours old.',
                     ),
                   if (_items.isEmpty)
                     SizedBox(

@@ -1,5 +1,6 @@
 import '../../../core/errors/api_exception.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/storage/secure_api_cache.dart';
 import '../../profile/data/paginated_result.dart';
 import 'loan_models.dart';
 
@@ -22,28 +23,45 @@ abstract interface class LoanApi {
 }
 
 class CustomerLoanApiService implements LoanApi {
-  const CustomerLoanApiService({required this.apiClient});
+  const CustomerLoanApiService({required this.apiClient, this.cache});
 
   static const pageSize = 20;
 
   final ApiClient apiClient;
+  final SecureApiCache? cache;
 
   @override
   Future<PaginatedResult<LoanSummary>> getLoans({int page = 1}) async {
-    final response = await apiClient.get<dynamic>(
-      'loans',
-      queryParameters: {'page': page, 'per_page': pageSize},
+    return _requestPage(
+      'loans?page=$page&per_page=$pageSize',
+      () => apiClient.get<dynamic>(
+        'loans',
+        queryParameters: {'page': page, 'per_page': pageSize},
+      ),
+      LoanSummary.fromJson,
     );
-    return _page(_envelope(response.data), LoanSummary.fromJson);
   }
 
   @override
   Future<LoanDetail> getLoan(int loanId) async {
-    final response = await apiClient.get<dynamic>('loans/$loanId');
-    final data = _asMap(_envelope(response.data)['data']);
+    final endpoint = 'loans/$loanId';
+    try {
+      final response = await apiClient.get<dynamic>(endpoint);
+      await _cacheResponse(endpoint, response.data);
+      return _loanDetail(response.data);
+    } on ApiException catch (exception) {
+      if (!_canUseCache(exception)) rethrow;
+      final cached = await _readCache(endpoint);
+      if (cached == null) rethrow;
+      return _loanDetail(cached.payload, isStale: true);
+    }
+  }
+
+  LoanDetail _loanDetail(Object? response, {bool isStale = false}) {
+    final data = _asMap(_envelope(response)['data']);
     final loan = _asMap(data?['loan']);
     if (loan == null) _invalidResponse();
-    return LoanDetail.fromJson(loan);
+    return LoanDetail.fromJson(loan, isStale: isStale);
   }
 
   @override
@@ -51,11 +69,14 @@ class CustomerLoanApiService implements LoanApi {
     required int loanId,
     int page = 1,
   }) async {
-    final response = await apiClient.get<dynamic>(
-      'loans/$loanId/schedule',
-      queryParameters: {'page': page, 'per_page': pageSize},
+    return _requestPage(
+      'loans/$loanId/schedule?page=$page&per_page=$pageSize',
+      () => apiClient.get<dynamic>(
+        'loans/$loanId/schedule',
+        queryParameters: {'page': page, 'per_page': pageSize},
+      ),
+      RepaymentScheduleItem.fromJson,
     );
-    return _page(_envelope(response.data), RepaymentScheduleItem.fromJson);
   }
 
   @override
@@ -81,10 +102,28 @@ class CustomerLoanApiService implements LoanApi {
     return _page(_envelope(response.data), LoanRepaymentItem.fromJson);
   }
 
+  Future<PaginatedResult<T>> _requestPage<T>(
+    String cacheKey,
+    Future<dynamic> Function() request,
+    T Function(Map<String, dynamic>) decode,
+  ) async {
+    try {
+      final response = await request();
+      await _cacheResponse(cacheKey, response.data);
+      return _page(_envelope(response.data), decode);
+    } on ApiException catch (exception) {
+      if (!_canUseCache(exception)) rethrow;
+      final cached = await _readCache(cacheKey);
+      if (cached == null) rethrow;
+      return _page(_envelope(cached.payload), decode, isStale: true);
+    }
+  }
+
   static PaginatedResult<T> _page<T>(
     Map<String, dynamic> envelope,
-    T Function(Map<String, dynamic>) decode,
-  ) {
+    T Function(Map<String, dynamic>) decode, {
+    bool isStale = false,
+  }) {
     final data = _asMap(envelope['data']);
     final meta = _asMap(envelope['meta']);
     final items = data?['items'];
@@ -98,8 +137,30 @@ class CustomerLoanApiService implements LoanApi {
       currentPage: _intValue(meta['current_page']),
       lastPage: _intValue(meta['last_page']),
       total: _intValue(meta['total']),
+      isStale: isStale,
     );
   }
+
+  Future<void> _cacheResponse(String key, Object? response) async {
+    try {
+      await cache?.write(key, response);
+    } catch (_) {
+      // Live API results remain usable if the device cache is unavailable.
+    }
+  }
+
+  Future<CachedApiResponse?> _readCache(String key) async {
+    try {
+      return await cache?.read(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _canUseCache(ApiException exception) =>
+      cache != null &&
+      (exception.type == ApiErrorType.network ||
+          exception.type == ApiErrorType.timeout);
 
   static Map<String, dynamic> _envelope(Object? value) {
     final envelope = _asMap(value);
