@@ -10,6 +10,8 @@ import '../features/auth/data/password_reset_flow.dart';
 import '../features/auth/presentation/auth_pages.dart';
 import '../features/documents/presentation/documents_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/loans/data/loan_api.dart';
+import '../features/loans/presentation/loan_pages.dart';
 import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
@@ -29,7 +31,18 @@ abstract final class AppRoutes {
   static const documents = '/documents';
   static const documentUpload = '/documents/upload';
   static const loginHistory = '/profile/login-history';
+  static const loans = '/loans';
+  static const loanDetail = '/loans/:loanId';
+  static const loanSchedule = '/loans/:loanId/schedule';
+  static const loanRepayments = '/loans/:loanId/repayments';
+  static const repayments = '/repayments';
   static const loading = '/loading';
+
+  static String loanDetailPath(int loanId) => '/loans/$loanId';
+
+  static String loanSchedulePath(int loanId) => '/loans/$loanId/schedule';
+
+  static String loanRepaymentsPath(int loanId) => '/loans/$loanId/repayments';
 }
 
 abstract final class AppRouter {
@@ -37,6 +50,7 @@ abstract final class AppRouter {
     required AuthSession authSession,
     required AuthApi authApi,
     required CustomerAccountApi accountApi,
+    LoanApi? loanApi,
     required AccountMediaPicker mediaPicker,
     required PasswordResetFlow passwordResetFlow,
   }) {
@@ -101,8 +115,11 @@ abstract final class AppRouter {
           AppRoutes.documents,
           AppRoutes.documentUpload,
           AppRoutes.loginHistory,
+          AppRoutes.loans,
+          AppRoutes.repayments,
         }.contains(location);
-        if (!authSession.isAuthenticated && isCustomerRoute) {
+        if (!authSession.isAuthenticated &&
+            (isCustomerRoute || location.startsWith('/loans/'))) {
           return AppRoutes.login;
         }
         return null;
@@ -164,6 +181,12 @@ abstract final class AppRouter {
             onOpenProfile: () => context.push(AppRoutes.profile),
             onOpenDocuments: () => context.push(AppRoutes.documents),
             onOpenLoginHistory: () => context.push(AppRoutes.loginHistory),
+            onOpenLoans: loanApi == null
+                ? null
+                : () => context.push(AppRoutes.loans),
+            onOpenRepayments: loanApi == null
+                ? null
+                : () => context.push(AppRoutes.repayments),
             onSignOut: () async {
               final messenger = ScaffoldMessenger.of(context);
               var serverSignOutFailed = false;
@@ -227,6 +250,37 @@ abstract final class AppRouter {
           path: AppRoutes.loginHistory,
           builder: (context, state) => LoginHistoryPage(accountApi: accountApi),
         ),
+        if (loanApi != null) ...[
+          GoRoute(
+            path: AppRoutes.loans,
+            builder: (context, state) => LoansPage(loanApi: loanApi),
+          ),
+          GoRoute(
+            path: AppRoutes.loanDetail,
+            builder: (context, state) => LoanDetailPage(
+              loanApi: loanApi,
+              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.loanSchedule,
+            builder: (context, state) => LoanSchedulePage(
+              loanApi: loanApi,
+              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.loanRepayments,
+            builder: (context, state) => LoanRepaymentsPage(
+              loanApi: loanApi,
+              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.repayments,
+            builder: (context, state) => AllRepaymentsPage(loanApi: loanApi),
+          ),
+        ],
         GoRoute(
           path: AppRoutes.loading,
           builder: (context, state) => const Scaffold(

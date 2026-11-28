@@ -7,12 +7,16 @@ class HomePage extends StatefulWidget {
     this.onOpenProfile,
     this.onOpenDocuments,
     this.onOpenLoginHistory,
+    this.onOpenLoans,
+    this.onOpenRepayments,
   });
 
   final Future<void> Function()? onSignOut;
   final VoidCallback? onOpenProfile;
   final VoidCallback? onOpenDocuments;
   final VoidCallback? onOpenLoginHistory;
+  final VoidCallback? onOpenLoans;
+  final VoidCallback? onOpenRepayments;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -44,6 +48,18 @@ class _HomePageState extends State<HomePage> {
               tooltip: 'Login history',
               onPressed: widget.onOpenLoginHistory,
               icon: const Icon(Icons.history),
+            ),
+          if (widget.onOpenLoans != null)
+            IconButton(
+              tooltip: 'Loans',
+              onPressed: widget.onOpenLoans,
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+            ),
+          if (widget.onOpenRepayments != null)
+            IconButton(
+              tooltip: 'Repayments',
+              onPressed: widget.onOpenRepayments,
+              icon: const Icon(Icons.receipt_long_outlined),
             ),
           if (widget.onSignOut != null)
             IconButton(
