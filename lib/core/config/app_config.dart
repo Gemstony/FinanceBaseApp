@@ -3,7 +3,7 @@ enum AppEnvironment { development, production }
 class AppConfig {
   const AppConfig._({required this.environment, required this.apiBaseUrl});
 
-  static const developmentApiBaseUrl = 'http://10.0.2.2:8000/api/v1/';
+  static const developmentApiBaseUrl = 'http://127.0.0.1:8000';
 
   final AppEnvironment environment;
   final String apiBaseUrl;
@@ -76,14 +76,16 @@ class AppConfig {
       );
     }
 
-    final normalizedPath = uri.path.replaceFirst(RegExp(r'/+$'), '');
-    if (!normalizedPath.endsWith('/api/v1')) {
-      throw ArgumentError.value(
+    final configuredPath = uri.path.replaceFirst(RegExp(r'/+$'), '');
+    final normalizedPath = switch (configuredPath) {
+      '' => '/api/v1',
+      _ when configuredPath.endsWith('/api/v1') => configuredPath,
+      _ => throw ArgumentError.value(
         configuredUrl,
         'API_BASE_URL',
-        'The URL must include the /api/v1 path.',
-      );
-    }
+        'The URL must be a host root or include the /api/v1 path.',
+      ),
+    };
 
     return AppConfig._(
       environment: environment,

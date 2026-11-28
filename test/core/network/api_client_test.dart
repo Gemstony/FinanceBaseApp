@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:financebaseapp/core/auth/auth_session.dart';
 import 'package:financebaseapp/core/config/app_config.dart';
 import 'package:financebaseapp/core/errors/api_exception.dart';
 import 'package:financebaseapp/core/network/api_client.dart';
+import 'package:financebaseapp/core/storage/token_storage.dart';
 
 void main() {
   late AppConfig config;
@@ -39,7 +41,7 @@ void main() {
       expect(response.data, {'data': []});
       expect(
         capturedRequest?.uri.toString(),
-        'http://10.0.2.2:8000/api/v1/loans?page=2',
+        'http://127.0.0.1:8000/api/v1/loans?page=2',
       );
       expect(capturedRequest?.queryParameters, {'page': 2});
       expect(capturedRequest?.headers['Accept'], 'application/json');
@@ -93,8 +95,41 @@ void main() {
     },
   );
 
-  test('maps unauthorized responses to a session-expired API error', () async {
+  test('adds bearer tokens only to requests for the configured API', () async {
+    final storage = _MemoryTokenStorage('issued-token');
     final dio = Dio();
+    final client = ApiClient(config: config, dio: dio, tokenStorage: storage);
+    final requests = <RequestOptions>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests.add(options);
+          handler.resolve(
+            Response<dynamic>(requestOptions: options, statusCode: 200),
+          );
+        },
+      ),
+    );
+
+    await client.get<void>('me');
+    await client.get<void>('https://other.example/api/v1/me');
+
+    expect(requests.first.headers['Authorization'], 'Bearer issued-token');
+    expect(requests.last.headers.containsKey('Authorization'), isFalse);
+    expect(storage.readCount, 1);
+  });
+
+  test('maps unauthorized responses to a session-expired API error', () async {
+    final storage = _MemoryTokenStorage('expired-token');
+    final session = AuthSession(tokenStorage: storage);
+    await session.restoration;
+    final dio = Dio();
+    final client = ApiClient(
+      config: config,
+      dio: dio,
+      tokenStorage: storage,
+      onUnauthorized: session.expireSession,
+    );
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -111,7 +146,6 @@ void main() {
         },
       ),
     );
-    final client = ApiClient(config: config, dio: dio);
 
     await expectLater(
       client.get<void>('me'),
@@ -121,7 +155,39 @@ void main() {
             .having((error) => error.statusCode, 'statusCode', 401),
       ),
     );
+    expect(session.isAuthenticated, isFalse);
+    expect(storage.token, isNull);
+    session.dispose();
   });
+
+  test(
+    'clears the stored token on unauthorized responses without a callback',
+    () async {
+      final storage = _MemoryTokenStorage('issued-token');
+      final dio = Dio();
+      final client = ApiClient(config: config, dio: dio, tokenStorage: storage);
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                type: DioExceptionType.badResponse,
+                response: Response<dynamic>(
+                  requestOptions: options,
+                  statusCode: 401,
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
+      await expectLater(client.get<void>('me'), throwsA(isA<ApiException>()));
+
+      expect(storage.token, isNull);
+    },
+  );
 
   test(
     'converts connection failures without exposing low-level details',
@@ -156,4 +222,27 @@ void main() {
       );
     },
   );
+}
+
+class _MemoryTokenStorage implements TokenStorage {
+  _MemoryTokenStorage(this.token);
+
+  String? token;
+  int readCount = 0;
+
+  @override
+  Future<void> deleteToken() async {
+    token = null;
+  }
+
+  @override
+  Future<String?> readToken() async {
+    readCount++;
+    return token;
+  }
+
+  @override
+  Future<void> writeToken(String token) async {
+    this.token = token;
+  }
 }

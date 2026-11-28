@@ -3,20 +3,29 @@ import 'package:financebaseapp/core/config/app_config.dart';
 
 void main() {
   group('AppConfig', () {
-    test('defaults to the Android emulator development API', () {
+    test('defaults to the Chrome localhost development API', () {
       final config = AppConfig.fromEnvironment();
 
       expect(config.environment, AppEnvironment.development);
-      expect(config.apiBaseUrl, 'http://10.0.2.2:8000/api/v1/');
+      expect(config.apiBaseUrl, 'http://127.0.0.1:8000/api/v1/');
     });
 
-    test('selects an environment and normalizes its configured URL', () {
+    test('accepts a host-root override and appends the API path', () {
+      final config = AppConfig.fromEnvironment(
+        environment: 'development',
+        apiBaseUrl: 'http://127.0.0.1:9000',
+      );
+
+      expect(config.environment, AppEnvironment.development);
+      expect(config.apiBaseUrl, 'http://127.0.0.1:9000/api/v1/');
+    });
+
+    test('preserves an explicitly supplied API path', () {
       final config = AppConfig.fromEnvironment(
         environment: 'development',
         apiBaseUrl: 'http://localhost:8000/api/v1',
       );
 
-      expect(config.environment, AppEnvironment.development);
       expect(config.apiBaseUrl, 'http://localhost:8000/api/v1/');
     });
 
@@ -35,9 +44,10 @@ void main() {
 
       final config = AppConfig.forEnvironment(
         AppEnvironment.production,
-        apiBaseUrl: 'https://api.example.test/api/v1/',
+        apiBaseUrl: 'https://api.example.test',
       );
       expect(config.environment, AppEnvironment.production);
+      expect(config.apiBaseUrl, 'https://api.example.test/api/v1/');
     });
 
     test('rejects unsupported environments and API paths', () {
@@ -48,7 +58,7 @@ void main() {
       expect(
         () => AppConfig.forEnvironment(
           AppEnvironment.development,
-          apiBaseUrl: 'http://localhost:8000/',
+          apiBaseUrl: 'http://localhost:8000/custom/',
         ),
         throwsArgumentError,
       );

@@ -2,9 +2,17 @@ import 'package:dio/dio.dart';
 
 import '../config/app_config.dart';
 import '../errors/api_exception.dart';
+import '../storage/token_storage.dart';
+import 'bearer_token_interceptor.dart';
 
 class ApiClient {
-  ApiClient({required AppConfig config, Dio? dio}) : _dio = dio ?? Dio() {
+  ApiClient({
+    required AppConfig config,
+    Dio? dio,
+    TokenStorage? tokenStorage,
+    this.onUnauthorized,
+  }) : _dio = dio ?? Dio(),
+       _tokenStorage = tokenStorage {
     _dio.options = BaseOptions(
       baseUrl: config.apiBaseUrl,
       connectTimeout: const Duration(seconds: 15),
@@ -14,9 +22,20 @@ class ApiClient {
       contentType: Headers.jsonContentType,
       responseType: ResponseType.json,
     );
+
+    if (tokenStorage != null) {
+      _dio.interceptors.add(
+        BearerTokenInterceptor(
+          storage: tokenStorage,
+          apiBaseUrl: config.apiBaseUrl,
+        ),
+      );
+    }
   }
 
   final Dio _dio;
+  final Future<void> Function()? onUnauthorized;
+  final TokenStorage? _tokenStorage;
 
   Future<Response<T>> get<T>(
     String path, {
@@ -110,6 +129,18 @@ class ApiClient {
     try {
       return await request();
     } on DioException catch (exception) {
+      if (exception.response?.statusCode == 401 &&
+          (onUnauthorized != null || _tokenStorage != null)) {
+        try {
+          if (onUnauthorized != null) {
+            await onUnauthorized!();
+          } else {
+            await _tokenStorage?.deleteToken();
+          }
+        } catch (_) {
+          // Keep returning the original API error if local cleanup also fails.
+        }
+      }
       throw ApiException.fromDioException(exception);
     }
   }

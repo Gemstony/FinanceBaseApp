@@ -19,15 +19,22 @@ samples, guidance on mobile development, and a full API reference.
 ## API configuration
 
 The app reads `APP_ENV` and `API_BASE_URL` from Dart compile-time definitions.
-The development default targets a Laravel server running on the Android
-emulator host (`http://10.0.2.2:8000/api/v1/`). Override it for another device
-or local server:
+For Chrome development, the default API host is `http://127.0.0.1:8000`; the
+app adds the `/api/v1/` prefix automatically. Run with the default:
 
 ```sh
-flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1/
+flutter run -d chrome
 ```
 
-Production builds must set `APP_ENV=production` and provide the real HTTPS API
-URL ending in `/api/v1/`. The repository does not yet identify a production
-domain, so the app intentionally refuses to use an invented production URL.
+Override the host or port at run time with `API_BASE_URL` (the value can be a
+host root or a full `/api/v1` URL):
+
+```sh
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:9000
+```
+
+For an Android emulator, use `http://10.0.2.2:8000`. Production builds must set
+`APP_ENV=production` and provide the real HTTPS API host. The repository does
+not yet identify a production domain, so the app intentionally refuses to use
+an invented production URL.
 Do not put secrets in compile-time definitions.
