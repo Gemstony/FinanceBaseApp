@@ -4,16 +4,24 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/auth_session.dart';
 import '../core/widgets/app_error_state.dart';
 import '../core/widgets/app_loading_state.dart';
+import '../features/auth/data/auth_api_service.dart';
+import '../features/auth/presentation/auth_pages.dart';
 import '../features/home/presentation/home_page.dart';
 
 abstract final class AppRoutes {
   static const login = '/login';
+  static const register = '/register';
+  static const registrationOtp = '/register/verify';
+  static const setPassword = '/register/password';
   static const home = '/home';
   static const loading = '/loading';
 }
 
 abstract final class AppRouter {
-  static GoRouter create({required AuthSession authSession}) {
+  static GoRouter create({
+    required AuthSession authSession,
+    required AuthApi authApi,
+  }) {
     return GoRouter(
       initialLocation: AppRoutes.home,
       refreshListenable: authSession,
@@ -28,7 +36,24 @@ abstract final class AppRouter {
           return authSession.isAuthenticated ? AppRoutes.home : AppRoutes.login;
         }
 
-        if (authSession.isAuthenticated && location == AppRoutes.login) {
+        if (location == AppRoutes.registrationOtp &&
+            (state.extra is! String ||
+                (state.extra as String).trim().isEmpty)) {
+          return AppRoutes.register;
+        }
+        if (location == AppRoutes.setPassword &&
+            (state.extra is! String ||
+                !RegExp(r'^[a-f0-9]{64}$').hasMatch(state.extra as String))) {
+          return AppRoutes.register;
+        }
+
+        final isPublicAuthRoute = {
+          AppRoutes.login,
+          AppRoutes.register,
+          AppRoutes.registrationOtp,
+          AppRoutes.setPassword,
+        }.contains(location);
+        if (authSession.isAuthenticated && isPublicAuthRoute) {
           return AppRoutes.home;
         }
         if (!authSession.isAuthenticated && location == AppRoutes.home) {
@@ -39,7 +64,27 @@ abstract final class AppRouter {
       routes: [
         GoRoute(
           path: AppRoutes.login,
-          builder: (context, state) => const _LoginPlaceholderPage(),
+          builder: (context, state) =>
+              LoginPage(authApi: authApi, authSession: authSession),
+        ),
+        GoRoute(
+          path: AppRoutes.register,
+          builder: (context, state) => RegistrationStartPage(authApi: authApi),
+        ),
+        GoRoute(
+          path: AppRoutes.registrationOtp,
+          builder: (context, state) => RegistrationOtpPage(
+            authApi: authApi,
+            customerNumber: state.extra! as String,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.setPassword,
+          builder: (context, state) => SetPasswordPage(
+            authApi: authApi,
+            authSession: authSession,
+            registrationToken: state.extra! as String,
+          ),
         ),
         GoRoute(
           path: AppRoutes.home,
@@ -60,14 +105,5 @@ abstract final class AppRouter {
         ),
       ),
     );
-  }
-}
-
-class _LoginPlaceholderPage extends StatelessWidget {
-  const _LoginPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Customer sign in')));
   }
 }

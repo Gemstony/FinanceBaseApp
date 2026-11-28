@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import 'core/auth/auth_session.dart';
 import 'core/config/app_config.dart';
+import 'core/network/api_client.dart';
 import 'core/storage/secure_token_storage.dart';
 import 'core/theme/financebase_theme.dart';
+import 'features/auth/data/auth_api_service.dart';
 import 'routing/app_routes.dart';
 
 class FinanceBaseApp extends StatefulWidget {
@@ -18,13 +20,27 @@ class FinanceBaseApp extends StatefulWidget {
 
 class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final AuthSession _authSession;
+  late final AuthApiService _authApi;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
-    _authSession = AuthSession(tokenStorage: SecureTokenStorage());
-    _router = AppRouter.create(authSession: _authSession);
+    final tokenStorage = SecureTokenStorage();
+    late final ApiClient apiClient;
+    _authSession = AuthSession(
+      tokenStorage: tokenStorage,
+      validateAccessToken: () async {
+        await apiClient.get<void>('me');
+      },
+    );
+    apiClient = ApiClient(
+      config: widget.config,
+      tokenStorage: tokenStorage,
+      onUnauthorized: _authSession.expireSession,
+    );
+    _authApi = AuthApiService(apiClient: apiClient);
+    _router = AppRouter.create(authSession: _authSession, authApi: _authApi);
   }
 
   @override

@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 
 abstract final class FinanceBaseColors {
-  static const navy = Color(0xFF12304A);
-  static const blue = Color(0xFF1769AA);
-  static const lightBlue = Color(0xFF4E9BD5);
-  static const lightSurface = Color(0xFFF5F8FC);
-  static const darkSurface = Color(0xFF101C2A);
+  static const primary = Color(0xFF696CFF);
+  static const primaryEmphasis = Color(0xFFA5A7FF);
+  static const lightBackground = Color(0xFFF5F5F9);
+  static const lightPanel = Color(0xFFFFFFFF);
+  static const lightText = Color(0xFF384551);
+  static const lightMutedText = Color(0xFF646E78);
+  static const lightBorder = Color(0xFFE4E6E8);
+  static const darkBackground = Color(0xFF2B2C40);
+  static const darkPanel = Color(0xFF2F3349);
+  static const darkRaised = Color(0xFF434F5B);
+  static const darkText = Color(0xFFBDC1C5);
+  static const darkMutedText = Color(0xFFA5A9BB);
+  static const darkBorder = Color(0xFF4E5965);
+  static const error = Color(0xFFFF3E1D);
 }
 
 abstract final class AppSpacing {
@@ -26,16 +35,37 @@ abstract final class FinanceBaseTheme {
     final base = ThemeData(brightness: brightness, useMaterial3: true);
     final colors =
         ColorScheme.fromSeed(
-          seedColor: FinanceBaseColors.blue,
+          seedColor: FinanceBaseColors.primary,
           brightness: brightness,
         ).copyWith(
-          primary: isDark ? const Color(0xFF8CBFFF) : FinanceBaseColors.navy,
+          primary: FinanceBaseColors.primary,
+          onPrimary: Colors.white,
           secondary: isDark
-              ? const Color(0xFF85C8F2)
-              : FinanceBaseColors.lightBlue,
+              ? FinanceBaseColors.primaryEmphasis
+              : const Color(0xFF8592A3),
           surface: isDark
-              ? FinanceBaseColors.darkSurface
-              : FinanceBaseColors.lightSurface,
+              ? FinanceBaseColors.darkBackground
+              : FinanceBaseColors.lightBackground,
+          onSurface: isDark
+              ? FinanceBaseColors.darkText
+              : FinanceBaseColors.lightText,
+          onSurfaceVariant: isDark
+              ? FinanceBaseColors.darkMutedText
+              : FinanceBaseColors.lightMutedText,
+          outline: isDark ? const Color(0xFF646E78) : const Color(0xFFBDC1C5),
+          outlineVariant: isDark
+              ? FinanceBaseColors.darkBorder
+              : FinanceBaseColors.lightBorder,
+          error: FinanceBaseColors.error,
+          surfaceContainerLowest: isDark
+              ? FinanceBaseColors.darkBackground
+              : FinanceBaseColors.lightBackground,
+          surfaceContainerLow: isDark
+              ? FinanceBaseColors.darkPanel
+              : FinanceBaseColors.lightPanel,
+          surfaceContainer: isDark
+              ? FinanceBaseColors.darkRaised
+              : FinanceBaseColors.lightPanel,
         );
 
     return base.copyWith(
@@ -56,7 +86,9 @@ abstract final class FinanceBaseTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? const Color(0xFF192839) : Colors.white,
+        fillColor: isDark
+            ? FinanceBaseColors.darkPanel
+            : FinanceBaseColors.lightPanel,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radius),
         ),
@@ -75,6 +107,8 @@ abstract final class FinanceBaseTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radius),
           ),
+          backgroundColor: FinanceBaseColors.primary,
+          foregroundColor: Colors.white,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

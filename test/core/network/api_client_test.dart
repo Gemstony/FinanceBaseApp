@@ -160,6 +160,84 @@ void main() {
     session.dispose();
   });
 
+  test('clears an invalid stored token during session restoration', () async {
+    final storage = _MemoryTokenStorage('expired-token');
+    late AuthSession session;
+    final dio = Dio();
+    final client = ApiClient(
+      config: config,
+      dio: dio,
+      tokenStorage: storage,
+      onUnauthorized: () => session.expireSession(),
+    );
+    session = AuthSession(
+      tokenStorage: storage,
+      validateAccessToken: () async {
+        await client.get<void>('me');
+      },
+    );
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              type: DioExceptionType.badResponse,
+              response: Response<dynamic>(
+                requestOptions: options,
+                statusCode: 401,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    await session.restoration;
+
+    expect(session.isReady, isTrue);
+    expect(session.isAuthenticated, isFalse);
+    expect(storage.token, isNull);
+    session.dispose();
+  });
+
+  test('restores and validates a returning customer session', () async {
+    final storage = _MemoryTokenStorage('valid-token');
+    final dio = Dio();
+    final client = ApiClient(config: config, dio: dio, tokenStorage: storage);
+    RequestOptions? request;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          request = options;
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: {
+                'success': true,
+                'data': {'customer': {}},
+              },
+            ),
+          );
+        },
+      ),
+    );
+    final session = AuthSession(
+      tokenStorage: storage,
+      validateAccessToken: () async {
+        await client.get<void>('me');
+      },
+    );
+
+    await session.restoration;
+
+    expect(session.isReady, isTrue);
+    expect(session.isAuthenticated, isTrue);
+    expect(request?.headers['Authorization'], 'Bearer valid-token');
+    expect(storage.token, 'valid-token');
+    session.dispose();
+  });
+
   test(
     'clears the stored token on unauthorized responses without a callback',
     () async {

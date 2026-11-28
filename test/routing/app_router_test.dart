@@ -6,6 +6,8 @@ import 'package:financebaseapp/core/auth/auth_session.dart';
 import 'package:financebaseapp/core/storage/token_storage.dart';
 import 'package:financebaseapp/routing/app_routes.dart';
 
+import '../helpers/fake_auth_api.dart';
+
 void main() {
   test('saving and signing out updates the in-memory auth state', () async {
     final storage = _MemoryTokenStorage();
@@ -28,7 +30,10 @@ void main() {
     final tokenCompleter = Completer<String?>();
     final storage = _MemoryTokenStorage(readResult: tokenCompleter.future);
     final session = AuthSession(tokenStorage: storage);
-    final router = AppRouter.create(authSession: session);
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: FakeAuthApi(),
+    );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
 
@@ -40,7 +45,7 @@ void main() {
     tokenCompleter.complete(null);
     await tester.pumpAndSettle();
 
-    expect(find.text('Customer sign in'), findsOneWidget);
+    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
   });
 
   testWidgets('redirects authenticated customers away from sign in', (
@@ -49,7 +54,10 @@ void main() {
     final storage = _MemoryTokenStorage(token: 'valid-token');
     final session = AuthSession(tokenStorage: storage);
     await session.restoration;
-    final router = AppRouter.create(authSession: session);
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: FakeAuthApi(),
+    );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
 
@@ -70,7 +78,10 @@ void main() {
     final storage = _MemoryTokenStorage(token: 'valid-token');
     final session = AuthSession(tokenStorage: storage);
     await session.restoration;
-    final router = AppRouter.create(authSession: session);
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: FakeAuthApi(),
+    );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
 
@@ -80,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.token, isNull);
-    expect(find.text('Customer sign in'), findsOneWidget);
+    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
   });
 }
 
