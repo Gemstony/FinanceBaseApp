@@ -5,6 +5,10 @@ class FakeAuthApi implements AuthApi {
   Object? registrationError;
   Object? verificationError;
   Object? completionError;
+  Object? passwordResetStartError;
+  Object? passwordResetOtpError;
+  Object? passwordResetError;
+  Object? logoutError;
   final requests = <String>[];
 
   @override
@@ -46,5 +50,45 @@ class FakeAuthApi implements AuthApi {
     requests.add('complete:$registrationToken:$password:$passwordConfirmation');
     if (completionError != null) throw completionError!;
     return 'issued-registration-token';
+  }
+
+  @override
+  Future<AuthActionResult> requestPasswordReset(String customerNumber) async {
+    requests.add('forgot:$customerNumber');
+    if (passwordResetStartError != null) throw passwordResetStartError!;
+    return const AuthActionResult(
+      message: 'If the account is eligible, a reset code will be sent to the phone number on file.',
+      expiresIn: 600,
+    );
+  }
+
+  @override
+  Future<PasswordResetGrant> verifyPasswordResetOtp({
+    required String customerNumber,
+    required String otp,
+  }) async {
+    requests.add('verify-reset:$customerNumber:$otp');
+    if (passwordResetOtpError != null) throw passwordResetOtpError!;
+    return PasswordResetGrant(token: 'd' * 64, expiresIn: 600);
+  }
+
+  @override
+  Future<AuthActionResult> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    requests.add('reset:$resetToken:$password:$passwordConfirmation');
+    if (passwordResetError != null) throw passwordResetError!;
+    return const AuthActionResult(
+      message:
+          'Password reset completed. Please sign in with your new password.',
+    );
+  }
+
+  @override
+  Future<void> logout() async {
+    requests.add('logout');
+    if (logoutError != null) throw logoutError!;
   }
 }

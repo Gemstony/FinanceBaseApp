@@ -7,6 +7,7 @@ import 'core/network/api_client.dart';
 import 'core/storage/secure_token_storage.dart';
 import 'core/theme/financebase_theme.dart';
 import 'features/auth/data/auth_api_service.dart';
+import 'features/auth/data/password_reset_flow.dart';
 import 'routing/app_routes.dart';
 
 class FinanceBaseApp extends StatefulWidget {
@@ -21,6 +22,7 @@ class FinanceBaseApp extends StatefulWidget {
 class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final AuthSession _authSession;
   late final AuthApiService _authApi;
+  late final PasswordResetFlow _passwordResetFlow;
   late final GoRouter _router;
 
   @override
@@ -40,7 +42,12 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       onUnauthorized: _authSession.expireSession,
     );
     _authApi = AuthApiService(apiClient: apiClient);
-    _router = AppRouter.create(authSession: _authSession, authApi: _authApi);
+    _passwordResetFlow = PasswordResetFlow();
+    _router = AppRouter.create(
+      authSession: _authSession,
+      authApi: _authApi,
+      passwordResetFlow: _passwordResetFlow,
+    );
   }
 
   @override

@@ -19,6 +19,28 @@ abstract interface class AuthApi {
     required String password,
     required String passwordConfirmation,
   });
+
+  Future<AuthActionResult> requestPasswordReset(String customerNumber);
+
+  Future<PasswordResetGrant> verifyPasswordResetOtp({
+    required String customerNumber,
+    required String otp,
+  });
+
+  Future<AuthActionResult> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  });
+
+  Future<void> logout();
+}
+
+class PasswordResetGrant {
+  const PasswordResetGrant({required this.token, required this.expiresIn});
+
+  final String token;
+  final int expiresIn;
 }
 
 class AuthActionResult {
@@ -98,6 +120,65 @@ class AuthApiService implements AuthApi {
       'password_confirmation': passwordConfirmation,
     });
     return _requiredString(data, 'access_token');
+  }
+
+  @override
+  Future<AuthActionResult> requestPasswordReset(String customerNumber) async {
+    final response = await _postResponse('auth/forgot-password', {
+      'customer_number': customerNumber,
+    });
+    return AuthActionResult(
+      message: _message(response),
+      expiresIn: _expiresIn(response),
+    );
+  }
+
+  @override
+  Future<PasswordResetGrant> verifyPasswordResetOtp({
+    required String customerNumber,
+    required String otp,
+  }) async {
+    final response = await _postResponse('auth/verify-reset-otp', {
+      'customer_number': customerNumber,
+      'otp': otp,
+    });
+    final data = _map(response['data']);
+    if (data == null) {
+      throw const ApiException(
+        type: ApiErrorType.unexpected,
+        message: 'The service returned an invalid response. Please try again.',
+      );
+    }
+    final token = _requiredString(data, 'reset_token');
+    final expiresIn = _expiresIn(response);
+    if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(token) ||
+        expiresIn == null ||
+        expiresIn <= 0) {
+      throw const ApiException(
+        type: ApiErrorType.unexpected,
+        message: 'The verification response was invalid. Please try again.',
+      );
+    }
+    return PasswordResetGrant(token: token, expiresIn: expiresIn);
+  }
+
+  @override
+  Future<AuthActionResult> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await _postResponse('auth/reset-password', {
+      'reset_token': resetToken,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+    });
+    return AuthActionResult(message: _message(response));
+  }
+
+  @override
+  Future<void> logout() async {
+    await _postResponse('auth/logout', const {});
   }
 
   Future<Map<String, dynamic>> _post(

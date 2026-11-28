@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_session.dart';
+import '../core/errors/api_exception.dart';
 import '../core/widgets/app_error_state.dart';
 import '../core/widgets/app_loading_state.dart';
 import '../features/auth/data/auth_api_service.dart';
+import '../features/auth/data/password_reset_flow.dart';
 import '../features/auth/presentation/auth_pages.dart';
 import '../features/home/presentation/home_page.dart';
 
@@ -13,6 +15,9 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const registrationOtp = '/register/verify';
   static const setPassword = '/register/password';
+  static const forgotPassword = '/forgot-password';
+  static const resetOtp = '/reset-password/verify';
+  static const newPassword = '/reset-password/new';
   static const home = '/home';
   static const loading = '/loading';
 }
@@ -21,6 +26,7 @@ abstract final class AppRouter {
   static GoRouter create({
     required AuthSession authSession,
     required AuthApi authApi,
+    required PasswordResetFlow passwordResetFlow,
   }) {
     return GoRouter(
       initialLocation: AppRoutes.home,
@@ -46,12 +52,26 @@ abstract final class AppRouter {
                 !RegExp(r'^[a-f0-9]{64}$').hasMatch(state.extra as String))) {
           return AppRoutes.register;
         }
+        if (location == AppRoutes.resetOtp &&
+            (state.extra is! PasswordResetOtpArgs ||
+                (state.extra as PasswordResetOtpArgs).customerNumber
+                    .trim()
+                    .isEmpty)) {
+          return AppRoutes.forgotPassword;
+        }
+        if (location == AppRoutes.newPassword &&
+            !passwordResetFlow.hasResetToken) {
+          return AppRoutes.forgotPassword;
+        }
 
         final isPublicAuthRoute = {
           AppRoutes.login,
           AppRoutes.register,
           AppRoutes.registrationOtp,
           AppRoutes.setPassword,
+          AppRoutes.forgotPassword,
+          AppRoutes.resetOtp,
+          AppRoutes.newPassword,
         }.contains(location);
         if (authSession.isAuthenticated && isPublicAuthRoute) {
           return AppRoutes.home;
@@ -64,8 +84,34 @@ abstract final class AppRouter {
       routes: [
         GoRoute(
           path: AppRoutes.login,
-          builder: (context, state) =>
-              LoginPage(authApi: authApi, authSession: authSession),
+          builder: (context, state) => LoginPage(
+            authApi: authApi,
+            authSession: authSession,
+            notice: state.extra is String ? state.extra! as String : null,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (context, state) => ForgotPasswordPage(
+            authApi: authApi,
+            resetFlow: passwordResetFlow,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.resetOtp,
+          builder: (context, state) => PasswordResetOtpPage(
+            authApi: authApi,
+            resetFlow: passwordResetFlow,
+            args: state.extra! as PasswordResetOtpArgs,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.newPassword,
+          builder: (context, state) => NewPasswordPage(
+            authApi: authApi,
+            authSession: authSession,
+            resetFlow: passwordResetFlow,
+          ),
         ),
         GoRoute(
           path: AppRoutes.register,
@@ -88,7 +134,39 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.home,
-          builder: (context, state) => HomePage(onSignOut: authSession.signOut),
+          builder: (context, state) => HomePage(
+            onSignOut: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              var serverSignOutFailed = false;
+              try {
+                await authApi.logout();
+              } on ApiException catch (exception) {
+                serverSignOutFailed =
+                    exception.type != ApiErrorType.unauthorized;
+              } catch (_) {
+                serverSignOutFailed = true;
+              }
+              passwordResetFlow.clear();
+              try {
+                await authSession.signOut();
+              } catch (_) {
+                try {
+                  await authSession.expireSession();
+                } catch (_) {
+                  // Keep the in-memory router unauthenticated after local cleanup errors.
+                }
+              }
+              if (serverSignOutFailed && messenger.mounted) {
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Signed out on this device. Reconnect to revoke your server session.',
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
         ),
         GoRoute(
           path: AppRoutes.loading,

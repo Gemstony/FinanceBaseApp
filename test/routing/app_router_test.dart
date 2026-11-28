@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:financebaseapp/core/auth/auth_session.dart';
+import 'package:financebaseapp/core/errors/api_exception.dart';
 import 'package:financebaseapp/core/storage/token_storage.dart';
+import 'package:financebaseapp/features/auth/data/password_reset_flow.dart';
 import 'package:financebaseapp/routing/app_routes.dart';
 
 import '../helpers/fake_auth_api.dart';
@@ -33,6 +35,7 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: FakeAuthApi(),
+      passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
@@ -57,6 +60,7 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: FakeAuthApi(),
+      passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
@@ -81,6 +85,7 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: FakeAuthApi(),
+      passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
     addTearDown(session.dispose);
@@ -92,6 +97,42 @@ void main() {
 
     expect(storage.token, isNull);
     expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+  });
+
+  testWidgets('logout clears the local session when the API is unavailable', (
+    tester,
+  ) async {
+    final storage = _MemoryTokenStorage(token: 'valid-token');
+    final session = AuthSession(tokenStorage: storage);
+    await session.restoration;
+    final authApi = FakeAuthApi()
+      ..logoutError = const ApiException(
+        type: ApiErrorType.network,
+        message: 'Unable to connect. Check your internet connection.',
+      );
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: authApi,
+      passwordResetFlow: PasswordResetFlow(),
+    );
+    addTearDown(router.dispose);
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(authApi.requests, ['logout']);
+    expect(storage.token, isNull);
+    expect(session.isAuthenticated, isFalse);
+    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(
+      find.text(
+        'Signed out on this device. Reconnect to revoke your server session.',
+      ),
+      findsOneWidget,
+    );
   });
 }
 
