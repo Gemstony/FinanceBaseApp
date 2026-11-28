@@ -8,7 +8,12 @@ import '../core/widgets/app_loading_state.dart';
 import '../features/auth/data/auth_api_service.dart';
 import '../features/auth/data/password_reset_flow.dart';
 import '../features/auth/presentation/auth_pages.dart';
+import '../features/documents/presentation/documents_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/profile/data/account_media_picker.dart';
+import '../features/profile/data/customer_account_api.dart';
+import '../features/profile/data/customer_profile.dart';
+import '../features/profile/presentation/profile_pages.dart';
 
 abstract final class AppRoutes {
   static const login = '/login';
@@ -19,6 +24,11 @@ abstract final class AppRoutes {
   static const resetOtp = '/reset-password/verify';
   static const newPassword = '/reset-password/new';
   static const home = '/home';
+  static const profile = '/profile';
+  static const profileEdit = '/profile/edit';
+  static const documents = '/documents';
+  static const documentUpload = '/documents/upload';
+  static const loginHistory = '/profile/login-history';
   static const loading = '/loading';
 }
 
@@ -26,6 +36,8 @@ abstract final class AppRouter {
   static GoRouter create({
     required AuthSession authSession,
     required AuthApi authApi,
+    required CustomerAccountApi accountApi,
+    required AccountMediaPicker mediaPicker,
     required PasswordResetFlow passwordResetFlow,
   }) {
     return GoRouter(
@@ -63,6 +75,10 @@ abstract final class AppRouter {
             !passwordResetFlow.hasResetToken) {
           return AppRoutes.forgotPassword;
         }
+        if (location == AppRoutes.profileEdit &&
+            state.extra is! CustomerProfile) {
+          return AppRoutes.profile;
+        }
 
         final isPublicAuthRoute = {
           AppRoutes.login,
@@ -77,6 +93,16 @@ abstract final class AppRouter {
           return AppRoutes.home;
         }
         if (!authSession.isAuthenticated && location == AppRoutes.home) {
+          return AppRoutes.login;
+        }
+        final isCustomerRoute = {
+          AppRoutes.profile,
+          AppRoutes.profileEdit,
+          AppRoutes.documents,
+          AppRoutes.documentUpload,
+          AppRoutes.loginHistory,
+        }.contains(location);
+        if (!authSession.isAuthenticated && isCustomerRoute) {
           return AppRoutes.login;
         }
         return null;
@@ -135,6 +161,9 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.home,
           builder: (context, state) => HomePage(
+            onOpenProfile: () => context.push(AppRoutes.profile),
+            onOpenDocuments: () => context.push(AppRoutes.documents),
+            onOpenLoginHistory: () => context.push(AppRoutes.loginHistory),
             onSignOut: () async {
               final messenger = ScaffoldMessenger.of(context);
               var serverSignOutFailed = false;
@@ -167,6 +196,36 @@ abstract final class AppRouter {
               }
             },
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.profile,
+          builder: (context, state) =>
+              ProfilePage(accountApi: accountApi, mediaPicker: mediaPicker),
+        ),
+        GoRoute(
+          path: AppRoutes.profileEdit,
+          builder: (context, state) => ProfileEditPage(
+            accountApi: accountApi,
+            profile: state.extra! as CustomerProfile,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.documents,
+          builder: (context, state) => CustomerDocumentsPage(
+            accountApi: accountApi,
+            mediaPicker: mediaPicker,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.documentUpload,
+          builder: (context, state) => CustomerDocumentUploadPage(
+            accountApi: accountApi,
+            mediaPicker: mediaPicker,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.loginHistory,
+          builder: (context, state) => LoginHistoryPage(accountApi: accountApi),
         ),
         GoRoute(
           path: AppRoutes.loading,

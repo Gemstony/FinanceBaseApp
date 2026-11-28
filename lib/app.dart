@@ -8,6 +8,8 @@ import 'core/storage/secure_token_storage.dart';
 import 'core/theme/financebase_theme.dart';
 import 'features/auth/data/auth_api_service.dart';
 import 'features/auth/data/password_reset_flow.dart';
+import 'features/profile/data/account_media_picker.dart';
+import 'features/profile/data/customer_account_api.dart';
 import 'routing/app_routes.dart';
 
 class FinanceBaseApp extends StatefulWidget {
@@ -22,6 +24,8 @@ class FinanceBaseApp extends StatefulWidget {
 class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final AuthSession _authSession;
   late final AuthApiService _authApi;
+  late final CustomerAccountApiService _accountApi;
+  late final DeviceAccountMediaPicker _mediaPicker;
   late final PasswordResetFlow _passwordResetFlow;
   late final GoRouter _router;
 
@@ -42,10 +46,14 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       onUnauthorized: _authSession.expireSession,
     );
     _authApi = AuthApiService(apiClient: apiClient);
+    _accountApi = CustomerAccountApiService(apiClient: apiClient);
+    _mediaPicker = DeviceAccountMediaPicker();
     _passwordResetFlow = PasswordResetFlow();
     _router = AppRouter.create(
       authSession: _authSession,
       authApi: _authApi,
+      accountApi: _accountApi,
+      mediaPicker: _mediaPicker,
       passwordResetFlow: _passwordResetFlow,
     );
   }

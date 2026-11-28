@@ -6,6 +6,7 @@ import 'package:financebaseapp/core/storage/token_storage.dart';
 import 'package:financebaseapp/features/auth/data/password_reset_flow.dart';
 import 'package:financebaseapp/routing/app_routes.dart';
 
+import '../../helpers/fake_customer_account_api.dart';
 import '../../helpers/fake_auth_api.dart';
 
 void main() {
@@ -19,6 +20,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
@@ -67,6 +70,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
@@ -122,6 +127,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
@@ -157,6 +164,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
@@ -190,6 +199,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: flow,
     );
     addTearDown(router.dispose);
@@ -254,6 +265,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: PasswordResetFlow(),
     );
     addTearDown(router.dispose);
@@ -291,6 +304,8 @@ void main() {
     final router = AppRouter.create(
       authSession: session,
       authApi: authApi,
+      accountApi: FakeCustomerAccountApi(),
+      mediaPicker: FakeAccountMediaPicker(),
       passwordResetFlow: flow,
     );
     addTearDown(router.dispose);

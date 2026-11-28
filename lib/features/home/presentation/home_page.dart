@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.onSignOut});
+  const HomePage({
+    super.key,
+    this.onSignOut,
+    this.onOpenProfile,
+    this.onOpenDocuments,
+    this.onOpenLoginHistory,
+  });
 
   final Future<void> Function()? onSignOut;
+  final VoidCallback? onOpenProfile;
+  final VoidCallback? onOpenDocuments;
+  final VoidCallback? onOpenLoginHistory;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -18,6 +27,24 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('Flutter Demo Home Page'),
         actions: [
+          if (widget.onOpenProfile != null)
+            IconButton(
+              tooltip: 'My profile',
+              onPressed: widget.onOpenProfile,
+              icon: const Icon(Icons.person_outline),
+            ),
+          if (widget.onOpenDocuments != null)
+            IconButton(
+              tooltip: 'KYC documents',
+              onPressed: widget.onOpenDocuments,
+              icon: const Icon(Icons.folder_open_outlined),
+            ),
+          if (widget.onOpenLoginHistory != null)
+            IconButton(
+              tooltip: 'Login history',
+              onPressed: widget.onOpenLoginHistory,
+              icon: const Icon(Icons.history),
+            ),
           if (widget.onSignOut != null)
             IconButton(
               tooltip: 'Sign out',
