@@ -13,6 +13,7 @@ import 'features/auth/data/password_reset_flow.dart';
 import 'features/loans/data/loan_api.dart';
 import 'features/loans/data/loan_application_api.dart';
 import 'features/home/data/customer_dashboard_api.dart';
+import 'features/notifications/data/customer_notifications_api.dart';
 import 'features/profile/data/account_media_picker.dart';
 import 'features/profile/data/customer_account_api.dart';
 import 'features/savings/data/savings_api.dart';
@@ -34,6 +35,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final CustomerLoanApiService _loanApi;
   late final CustomerLoanApplicationApiService _loanApplicationApi;
   late final CustomerSavingsApiService _savingsApi;
+  late final CustomerNotificationsApiService _notificationsApi;
   late final CustomerDashboardApi _dashboardApi;
   late final SecureApiCache _apiCache;
   late final DeviceAccountMediaPicker _mediaPicker;
@@ -74,6 +76,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       apiClient: apiClient,
       cache: _apiCache,
     );
+    _notificationsApi = CustomerNotificationsApiService(apiClient: apiClient);
     _dashboardApi = CustomerDashboardApi(
       loanApi: _loanApi,
       savingsApi: _savingsApi,
@@ -87,6 +90,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       loanApi: _loanApi,
       loanApplicationApi: _loanApplicationApi,
       savingsApi: _savingsApi,
+      notificationsApi: _notificationsApi,
       dashboardApi: _dashboardApi,
       clearCustomerCache: _apiCache.clear,
       mediaPicker: _mediaPicker,

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_session.dart';
 import '../core/errors/api_exception.dart';
+import '../core/widgets/app_empty_state.dart';
 import '../core/widgets/app_error_state.dart';
 import '../core/widgets/app_loading_state.dart';
 import '../core/widgets/main_navigation_shell.dart';
@@ -21,6 +22,9 @@ import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
 import '../features/profile/presentation/profile_pages.dart';
+import '../features/notifications/data/customer_notifications_api.dart';
+import '../features/notifications/presentation/notification_center_controller.dart';
+import '../features/notifications/presentation/notifications_page.dart';
 import '../features/savings/data/savings_api.dart';
 import '../features/savings/presentation/savings_pages.dart';
 
@@ -39,6 +43,7 @@ abstract final class AppRoutes {
   static const documents = '/documents';
   static const documentUpload = '/documents/upload';
   static const loginHistory = '/profile/login-history';
+  static const notifications = '/notifications';
   static const loans = '/loans';
   static const loanDetail = '/loans/:loanId';
   static const loanApplications = '/loan-applications';
@@ -75,6 +80,7 @@ abstract final class AppRouter {
     LoanApi? loanApi,
     LoanApplicationApi? loanApplicationApi,
     SavingsApi? savingsApi,
+    CustomerNotificationsApi? notificationsApi,
     DashboardApi? dashboardApi,
     Future<void> Function()? clearCustomerCache,
     required AccountMediaPicker mediaPicker,
@@ -138,6 +144,7 @@ abstract final class AppRouter {
         final isCustomerRoute = {
           AppRoutes.profile,
           AppRoutes.accounts,
+          AppRoutes.notifications,
           AppRoutes.profileEdit,
           AppRoutes.documents,
           AppRoutes.documentUpload,
@@ -210,6 +217,8 @@ abstract final class AppRouter {
         ShellRoute(
           builder: (context, state, child) => MainNavigationShell(
             currentLocation: state.matchedLocation,
+            authSession: authSession,
+            notificationsApi: notificationsApi,
             child: child,
           ),
           routes: [
@@ -304,6 +313,20 @@ abstract final class AppRouter {
               path: AppRoutes.loginHistory,
               builder: (context, state) =>
                   LoginHistoryPage(accountApi: accountApi),
+            ),
+            GoRoute(
+              path: AppRoutes.notifications,
+              builder: (context, state) {
+                final controller = NotificationCenterScope.maybeOf(context);
+                return controller == null
+                    ? const Scaffold(
+                        body: AppEmptyState(
+                          title: 'Notifications unavailable',
+                          message: 'Notifications are not configured.',
+                        ),
+                      )
+                    : NotificationsPage(controller: controller);
+              },
             ),
             if (loanApi != null) ...[
               GoRoute(

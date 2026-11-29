@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financebaseapp/core/auth/auth_session.dart';
 import 'package:financebaseapp/core/errors/api_exception.dart';
 import 'package:financebaseapp/core/storage/token_storage.dart';
+import 'package:financebaseapp/core/widgets/main_navigation_shell.dart';
 import 'package:financebaseapp/features/auth/data/password_reset_flow.dart';
 import 'package:financebaseapp/routing/app_routes.dart';
 
 import '../helpers/fake_auth_api.dart';
 import '../helpers/fake_customer_account_api.dart';
+import '../helpers/fake_customer_notifications_api.dart';
 
 void main() {
   test('saving and signing out updates the in-memory auth state', () async {
@@ -127,6 +129,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your accounts'), findsOneWidget);
     expect(find.text('Profile'), findsWidgets);
+  });
+
+  testWidgets(
+    'notification polling refreshes when active and stops on sign-out',
+    (tester) async {
+      final session = AuthSession(
+        tokenStorage: _MemoryTokenStorage(token: 'valid-token'),
+      );
+      await session.restoration;
+      final notificationsApi = FakeCustomerNotificationsApi()..unreadCount = 3;
+      addTearDown(session.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MainNavigationShell(
+            currentLocation: AppRoutes.home,
+            authSession: session,
+            notificationsApi: notificationsApi,
+            child: const Text('Home'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(notificationsApi.requests, ['list:1']);
+      expect(find.text('3'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 29));
+      expect(notificationsApi.requests, ['list:1']);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(notificationsApi.requests, ['list:1', 'list:1']);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 60));
+      expect(notificationsApi.requests, ['list:1', 'list:1']);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(notificationsApi.requests, ['list:1', 'list:1', 'list:1']);
+
+      await session.signOut();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 60));
+      expect(notificationsApi.requests, ['list:1', 'list:1', 'list:1']);
+    },
+  );
+
+  testWidgets('notifications are reachable in the authenticated app shell', (
+    tester,
+  ) async {
+    final session = AuthSession(
+      tokenStorage: _MemoryTokenStorage(token: 'valid-token'),
+    );
+    await session.restoration;
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: FakeAuthApi(),
+      accountApi: FakeCustomerAccountApi(),
+      notificationsApi: FakeCustomerNotificationsApi(),
+      mediaPicker: FakeAccountMediaPicker(),
+      passwordResetFlow: PasswordResetFlow(),
+    );
+    addTearDown(router.dispose);
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.notifications);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('You are all caught up'), findsOneWidget);
   });
 
   testWidgets('signing out removes the token and returns to the public route', (
