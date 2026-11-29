@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +16,7 @@ import 'core/network/api_client.dart';
 import 'core/storage/secure_api_cache.dart';
 import 'core/storage/secure_token_storage.dart';
 import 'core/theme/financebase_theme.dart';
+import 'core/version/app_release_policy.dart';
 import 'features/auth/data/auth_api_service.dart';
 import 'features/auth/data/password_reset_flow.dart';
 import 'features/loans/data/loan_api.dart';
@@ -22,6 +27,7 @@ import 'features/payments/data/customer_payment_api.dart';
 import 'features/profile/data/account_media_picker.dart';
 import 'features/profile/data/customer_account_api.dart';
 import 'features/savings/data/savings_api.dart';
+import 'features/support/data/customer_support_api.dart';
 import 'routing/app_routes.dart';
 
 class FinanceBaseApp extends StatefulWidget {
@@ -48,6 +54,8 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final PasswordResetFlow _passwordResetFlow;
   late final GoRouter _router;
   late final LocaleController _localeController;
+  late final AppReleasePolicyController _releasePolicyController;
+  late final CustomerSupportApiService _supportApi;
 
   @override
   void initState() {
@@ -84,7 +92,40 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       apiClient: apiClient,
       cache: _apiCache,
     );
-    _notificationsApi = CustomerNotificationsApiService(apiClient: apiClient);
+    _notificationsApi = CustomerNotificationsApiService(
+      apiClient: apiClient,
+      languageCode: () => _localeController.locale.languageCode,
+    );
+    _supportApi = CustomerSupportApiService(apiClient: apiClient);
+    _releasePolicyController = AppReleasePolicyController(
+      loadPolicy: () async {
+        final package = await PackageInfo.fromPlatform();
+        final platform = switch (defaultTargetPlatform) {
+          TargetPlatform.android => 'android',
+          TargetPlatform.iOS => 'ios',
+          _ => 'android',
+        };
+        final response = await apiClient.get<dynamic>(
+          'app-config',
+          queryParameters: {
+            'app_version': package.version,
+            'platform': platform,
+          },
+        );
+        final envelope = response.data;
+        if (envelope is! Map || envelope['success'] != true) {
+          throw const FormatException('Invalid app policy response.');
+        }
+        final data = envelope['data'];
+        if (data is! Map) {
+          throw const FormatException('Invalid app policy response.');
+        }
+        return AppReleasePolicy.fromJson(
+          data.map((key, value) => MapEntry(key.toString(), value)),
+        );
+      },
+    );
+    unawaited(_releasePolicyController.check());
     _paymentApi = CustomerPaymentApiService(apiClient: apiClient);
     _dashboardApi = CustomerDashboardApi(
       loanApi: _loanApi,
@@ -105,6 +146,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       clearCustomerCache: _apiCache.clear,
       mediaPicker: _mediaPicker,
       passwordResetFlow: _passwordResetFlow,
+      supportApi: _supportApi,
     );
   }
 
@@ -113,6 +155,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
     _router.dispose();
     _authSession.dispose();
     _localeController.dispose();
+    _releasePolicyController.dispose();
     super.dispose();
   }
 
@@ -122,8 +165,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       listenable: _localeController,
       builder: (context, _) => MaterialApp.router(
         title: InstitutionBrand.name,
-        debugShowCheckedModeBanner:
-            widget.config.environment == AppEnvironment.development,
+        debugShowCheckedModeBanner: false,
         theme: FinanceBaseTheme.light,
         darkTheme: FinanceBaseTheme.dark,
         themeMode: ThemeMode.system,
@@ -136,7 +178,10 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
         routerConfig: _router,
         builder: (context, child) => LocaleScope(
           controller: _localeController,
-          child: child ?? const SizedBox.shrink(),
+          child: AppReleasePolicyGate(
+            controller: _releasePolicyController,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

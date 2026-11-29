@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../../core/errors/api_exception.dart';
 import '../../../core/network/api_client.dart';
 import 'customer_notification.dart';
@@ -11,17 +13,24 @@ abstract interface class CustomerNotificationsApi {
 }
 
 class CustomerNotificationsApiService implements CustomerNotificationsApi {
-  const CustomerNotificationsApiService({required this.apiClient});
+  const CustomerNotificationsApiService({
+    required this.apiClient,
+    this.languageCode,
+  });
 
   static const pageSize = 20;
 
   final ApiClient apiClient;
+  final String Function()? languageCode;
 
   @override
   Future<CustomerNotificationPage> getNotifications({int page = 1}) async {
     final response = await apiClient.get<dynamic>(
       'notifications',
       queryParameters: {'page': page, 'per_page': pageSize},
+      options: Options(
+        headers: {'Accept-Language': languageCode?.call() ?? 'sw'},
+      ),
     );
     final envelope = _envelope(response.data);
     final data = _asMap(envelope['data']);
@@ -45,6 +54,9 @@ class CustomerNotificationsApiService implements CustomerNotificationsApi {
     final response = await apiClient.patch<dynamic>(
       'notifications/read',
       data: {'notification_id': notificationId},
+      options: Options(
+        headers: {'Accept-Language': languageCode?.call() ?? 'sw'},
+      ),
     );
     final envelope = _envelope(response.data);
     final data = _asMap(envelope['data']);

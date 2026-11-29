@@ -1348,4 +1348,67 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get msg_Unable_to_load_login_history_Please_try_again =>
       'Imeshindwa kupakia historia ya kuingia. Tafadhali jaribu tena.';
+
+  @override
+  String get msg_Contact_support => 'Wasiliana na huduma kwa wateja';
+
+  @override
+  String get msg_New_support_request => 'Ombi jipya la msaada';
+
+  @override
+  String get msg_Subject => 'Mada';
+
+  @override
+  String get msg_Category => 'Aina';
+
+  @override
+  String get msg_How_can_we_help => 'Tunawezaje kukusaidia?';
+
+  @override
+  String get msg_Sending => 'Inatuma...';
+
+  @override
+  String get msg_Send_request => 'Tuma ombi';
+
+  @override
+  String get msg_Your_support_requests => 'Maombi yako ya msaada';
+
+  @override
+  String get msg_No_support_requests_yet => 'Bado huna maombi ya msaada.';
+
+  @override
+  String get msg_Support_conversation => 'Mazungumzo ya msaada';
+
+  @override
+  String get msg_Reply => 'Jibu';
+
+  @override
+  String get msg_Update_required => 'Sasisho linahitajika';
+
+  @override
+  String
+  get msg_Install_the_latest_version_to_continue_using_the_FinanceBase_app =>
+      'Sakinisha toleo jipya zaidi ili kuendelea kutumia programu ya FinanceBase.';
+
+  @override
+  String get msg_Update_app => 'Sasisha programu';
+
+  @override
+  String get msg_Attach_a_file_optional => 'Ambatisha faili (hiari)';
+
+  @override
+  String get msg_Attach_file => 'Ambatisha faili';
+
+  @override
+  String get msg_Maintenance => 'Matengenezo';
+
+  @override
+  String get msg_A_newer_app_version_is_available =>
+      'Toleo jipya la programu linapatikana.';
+
+  @override
+  String get msg_Update => 'Sasisha';
+
+  @override
+  String get msg_Dismiss => 'Ondoa';
 }

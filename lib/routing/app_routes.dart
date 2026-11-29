@@ -30,6 +30,8 @@ import '../features/notifications/presentation/notification_center_controller.da
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/savings/data/savings_api.dart';
 import '../features/savings/presentation/savings_pages.dart';
+import '../features/support/data/customer_support_api.dart';
+import '../features/support/presentation/support_pages.dart';
 
 abstract final class AppRoutes {
   static const login = '/login';
@@ -47,6 +49,8 @@ abstract final class AppRoutes {
   static const documentUpload = '/documents/upload';
   static const loginHistory = '/profile/login-history';
   static const notifications = '/notifications';
+  static const support = '/support';
+  static const supportTicket = '/support/:ticketId';
   static const loans = '/loans';
   static const loanDetail = '/loans/:loanId';
   static const paymentInformation = '/loans/:loanId/payment';
@@ -76,6 +80,8 @@ abstract final class AppRoutes {
 
   static String savingsTransactionsPath(int accountId) =>
       '/savings/$accountId/transactions';
+
+  static String supportTicketPath(int ticketId) => '/support/$ticketId';
 }
 
 abstract final class AppRouter {
@@ -92,6 +98,7 @@ abstract final class AppRouter {
     Future<void> Function()? clearCustomerCache,
     required AccountMediaPicker mediaPicker,
     required PasswordResetFlow passwordResetFlow,
+    CustomerSupportApi? supportApi,
   }) {
     return GoRouter(
       initialLocation: AppRoutes.home,
@@ -152,6 +159,7 @@ abstract final class AppRouter {
           AppRoutes.profile,
           AppRoutes.accounts,
           AppRoutes.notifications,
+          AppRoutes.support,
           AppRoutes.profileEdit,
           AppRoutes.documents,
           AppRoutes.documentUpload,
@@ -163,6 +171,7 @@ abstract final class AppRouter {
         }.contains(location);
         if (!authSession.isAuthenticated &&
             (isCustomerRoute ||
+                location.startsWith('/support/') ||
                 location.startsWith('/loans/') ||
                 location.startsWith('/loan-applications/') ||
                 location.startsWith('/savings/'))) {
@@ -335,6 +344,22 @@ abstract final class AppRouter {
                     : NotificationsPage(controller: controller);
               },
             ),
+            if (supportApi != null) ...[
+              GoRoute(
+                path: AppRoutes.support,
+                builder: (context, state) =>
+                    SupportTicketsPage(api: supportApi),
+              ),
+              GoRoute(
+                path: AppRoutes.supportTicket,
+                builder: (context, state) => SupportTicketPage(
+                  api: supportApi,
+                  ticketId:
+                      int.tryParse(state.pathParameters['ticketId'] ?? '') ??
+                      -1,
+                ),
+              ),
+            ],
             if (loanApi != null) ...[
               GoRoute(
                 path: AppRoutes.loans,

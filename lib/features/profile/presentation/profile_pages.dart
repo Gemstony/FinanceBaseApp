@@ -233,6 +233,13 @@ class _ProfilePageState extends State<ProfilePage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.notifications),
                       ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.support_agent_outlined),
+                        title: const LocalizedText('Contact support'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.support),
+                      ),
                     ],
                   ),
                 ],

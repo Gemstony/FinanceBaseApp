@@ -150,7 +150,9 @@ class _NotificationTile extends StatelessWidget {
           children: [
             Expanded(
               child: LocalizedText(
-                notification.title,
+                notification.titleFor(
+                  Localizations.localeOf(context).languageCode,
+                ),
                 style: TextStyle(
                   fontWeight: notification.isRead
                       ? FontWeight.normal
@@ -174,7 +176,11 @@ class _NotificationTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              LocalizedText(notification.message),
+              LocalizedText(
+                notification.messageFor(
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
               const SizedBox(height: 6),
               LocalizedText(
                 _dateLabel(notification.createdAt),

@@ -37,6 +37,26 @@ class ApiClient {
   final Future<void> Function()? onUnauthorized;
   final TokenStorage? _tokenStorage;
 
+  Uri resolveAssetUri(String value) {
+    final asset = Uri.parse(value);
+    final base = Uri.parse(_dio.options.baseUrl);
+    final isLoopback = const {
+      'localhost',
+      '127.0.0.1',
+      '0.0.0.0',
+    }.contains(asset.host);
+
+    if (!asset.hasScheme || !asset.hasAuthority || isLoopback) {
+      return base.replace(
+        path: asset.path.startsWith('/') ? asset.path : '/${asset.path}',
+        query: asset.hasQuery ? asset.query : null,
+        fragment: asset.hasFragment ? asset.fragment : null,
+      );
+    }
+
+    return asset;
+  }
+
   Future<Response<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,

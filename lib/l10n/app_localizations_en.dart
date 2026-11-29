@@ -1347,4 +1347,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get msg_Unable_to_load_login_history_Please_try_again =>
       'Unable to load login history. Please try again.';
+
+  @override
+  String get msg_Contact_support => 'Contact support';
+
+  @override
+  String get msg_New_support_request => 'New support request';
+
+  @override
+  String get msg_Subject => 'Subject';
+
+  @override
+  String get msg_Category => 'Category';
+
+  @override
+  String get msg_How_can_we_help => 'How can we help?';
+
+  @override
+  String get msg_Sending => 'Sending...';
+
+  @override
+  String get msg_Send_request => 'Send request';
+
+  @override
+  String get msg_Your_support_requests => 'Your support requests';
+
+  @override
+  String get msg_No_support_requests_yet => 'No support requests yet.';
+
+  @override
+  String get msg_Support_conversation => 'Support conversation';
+
+  @override
+  String get msg_Reply => 'Reply';
+
+  @override
+  String get msg_Update_required => 'Update required';
+
+  @override
+  String
+  get msg_Install_the_latest_version_to_continue_using_the_FinanceBase_app =>
+      'Install the latest version to continue using the FinanceBase app.';
+
+  @override
+  String get msg_Update_app => 'Update app';
+
+  @override
+  String get msg_Attach_a_file_optional => 'Attach a file (optional)';
+
+  @override
+  String get msg_Attach_file => 'Attach file';
+
+  @override
+  String get msg_Maintenance => 'Maintenance';
+
+  @override
+  String get msg_A_newer_app_version_is_available =>
+      'A newer app version is available.';
+
+  @override
+  String get msg_Update => 'Update';
+
+  @override
+  String get msg_Dismiss => 'Dismiss';
 }

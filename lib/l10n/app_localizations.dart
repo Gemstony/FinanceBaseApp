@@ -2546,6 +2546,127 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to load login history. Please try again.'**
   String get msg_Unable_to_load_login_history_Please_try_again;
+
+  /// No description provided for @msg_Contact_support.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get msg_Contact_support;
+
+  /// No description provided for @msg_New_support_request.
+  ///
+  /// In en, this message translates to:
+  /// **'New support request'**
+  String get msg_New_support_request;
+
+  /// No description provided for @msg_Subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get msg_Subject;
+
+  /// No description provided for @msg_Category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get msg_Category;
+
+  /// No description provided for @msg_How_can_we_help.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get msg_How_can_we_help;
+
+  /// No description provided for @msg_Sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get msg_Sending;
+
+  /// No description provided for @msg_Send_request.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get msg_Send_request;
+
+  /// No description provided for @msg_Your_support_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your support requests'**
+  String get msg_Your_support_requests;
+
+  /// No description provided for @msg_No_support_requests_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No support requests yet.'**
+  String get msg_No_support_requests_yet;
+
+  /// No description provided for @msg_Support_conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Support conversation'**
+  String get msg_Support_conversation;
+
+  /// No description provided for @msg_Reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get msg_Reply;
+
+  /// No description provided for @msg_Update_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get msg_Update_required;
+
+  /// No description provided for @msg_Install_the_latest_version_to_continue_using_the_FinanceBase_app.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the latest version to continue using the FinanceBase app.'**
+  String
+  get msg_Install_the_latest_version_to_continue_using_the_FinanceBase_app;
+
+  /// No description provided for @msg_Update_app.
+  ///
+  /// In en, this message translates to:
+  /// **'Update app'**
+  String get msg_Update_app;
+
+  /// No description provided for @msg_Attach_a_file_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file (optional)'**
+  String get msg_Attach_a_file_optional;
+
+  /// No description provided for @msg_Attach_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get msg_Attach_file;
+
+  /// No description provided for @msg_Maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get msg_Maintenance;
+
+  /// No description provided for @msg_A_newer_app_version_is_available.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer app version is available.'**
+  String get msg_A_newer_app_version_is_available;
+
+  /// No description provided for @msg_Update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get msg_Update;
+
+  /// No description provided for @msg_Dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get msg_Dismiss;
 }
 
 class _AppLocalizationsDelegate

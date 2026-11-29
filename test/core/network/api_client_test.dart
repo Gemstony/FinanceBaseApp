@@ -51,6 +51,27 @@ void main() {
     },
   );
 
+  test('resolves local and relative asset URLs against the API host', () {
+    final localConfig = AppConfig.forEnvironment(
+      AppEnvironment.development,
+      apiBaseUrl: 'http://10.0.2.2:8080',
+    );
+    final client = ApiClient(config: localConfig);
+
+    expect(
+      client.resolveAssetUri('http://localhost/storage/customer.jpg'),
+      Uri.parse('http://10.0.2.2:8080/storage/customer.jpg'),
+    );
+    expect(
+      client.resolveAssetUri('/storage/customer.jpg'),
+      Uri.parse('http://10.0.2.2:8080/storage/customer.jpg'),
+    );
+    expect(
+      client.resolveAssetUri('https://cdn.example/customer.jpg'),
+      Uri.parse('https://cdn.example/customer.jpg'),
+    );
+  });
+
   test(
     'converts validation responses to a centralized API exception',
     () async {

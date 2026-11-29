@@ -62,7 +62,8 @@ class CustomerAccountApiService implements CustomerAccountApi {
     final data = _asMap(envelope['data']);
     final customer = _asMap(data?['customer']);
     if (customer == null) _invalidResponse();
-    return CustomerProfile.fromJson(customer);
+    final profile = CustomerProfile.fromJson(customer);
+    return profile.copyWith(photoUrl: _resolvePhotoUrl(profile.photoUrl));
   }
 
   @override
@@ -117,7 +118,7 @@ class CustomerAccountApiService implements CustomerAccountApi {
     final data = _asMap(envelope['data']);
     final photoUrl = _optionalString(data?['photo_url']);
     if (photoUrl == null) _invalidResponse();
-    return photoUrl;
+    return _resolvePhotoUrl(photoUrl)!;
   }
 
   @override
@@ -200,6 +201,9 @@ class CustomerAccountApiService implements CustomerAccountApi {
 
   static String? _optionalString(Object? value) =>
       value is String && value.trim().isNotEmpty ? value : null;
+
+  String? _resolvePhotoUrl(String? value) =>
+      value == null ? null : apiClient.resolveAssetUri(value).toString();
 
   static Never _invalidResponse() {
     throw const ApiException(

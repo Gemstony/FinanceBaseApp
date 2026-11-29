@@ -24,6 +24,51 @@ void main() {
   });
 
   test(
+    'profile photo endpoint path resolves to the configured API host',
+    () async {
+      final localDio = Dio();
+      localDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.resolve(
+              Response<Map<String, dynamic>>(
+                requestOptions: options,
+                data: {
+                  'success': true,
+                  'data': {
+                    'customer': {
+                      'customer_number': 'CUS-PHOTO',
+                      'full_name': 'Photo Customer',
+                      'phone': '0712345678',
+                      'photo_url': '/customer-profile-photos/12?v=photo-hash',
+                    },
+                  },
+                },
+              ),
+            );
+          },
+        ),
+      );
+      final localApi = CustomerAccountApiService(
+        apiClient: ApiClient(
+          config: AppConfig.forEnvironment(
+            AppEnvironment.development,
+            apiBaseUrl: 'http://10.0.2.2:8000',
+          ),
+          dio: localDio,
+        ),
+      );
+
+      final profile = await localApi.getProfile();
+
+      expect(
+        profile.photoUrl,
+        'http://10.0.2.2:8000/customer-profile-photos/12?v=photo-hash',
+      );
+    },
+  );
+
+  test(
     'profile update is fetched back from the customer profile endpoint',
     () async {
       final requests = <RequestOptions>[];
