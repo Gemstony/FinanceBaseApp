@@ -23,7 +23,7 @@ void main() {
     expect(find.text('Your financial snapshot'), findsOneWidget);
     expect(find.text('1,250.00'), findsNothing);
     expect(find.text('1250.00'), findsOneWidget);
-    expect(find.text('Savings accounts'), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
   });
 }
 

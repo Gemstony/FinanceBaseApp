@@ -35,7 +35,9 @@ void main() {
 
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Loans'));
+      await tester.tap(find.text('Accounts').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Loans').last);
       await tester.pumpAndSettle();
 
       expect(find.text('LN-100'), findsOneWidget);
@@ -99,7 +101,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Repayments'));
+    await tester.tap(find.text('Payments').last);
     await tester.pumpAndSettle();
     expect(find.text('PAY-2026-000001'), findsOneWidget);
 
@@ -129,14 +131,16 @@ void main() {
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Loans'));
+    await tester.tap(find.text('Accounts').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Loans').last);
     await tester.pumpAndSettle();
     expect(find.text('No loans yet'), findsOneWidget);
 
-    router.pop();
-    await tester.pumpAndSettle();
     loanApi.error = Exception('offline');
-    await tester.tap(find.byTooltip('Loans'));
+    await tester.tap(find.text('Accounts').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Loans').last);
     await tester.pumpAndSettle();
     expect(
       find.text('Unable to load records. Please try again.'),

@@ -242,9 +242,7 @@ class _ProfilePageState extends State<ProfilePage> {
             _ProfileAvatar(profile: profile, pendingPhoto: photo),
             const SizedBox(height: AppSpacing.md),
             Text(
-              profile.fullName.isEmpty
-                  ? 'FinanceBase customer'
-                  : profile.fullName,
+              profile.fullName.isEmpty ? 'Your account' : profile.fullName,
               style: Theme.of(context).textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),

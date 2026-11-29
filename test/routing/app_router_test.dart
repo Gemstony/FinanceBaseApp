@@ -104,9 +104,7 @@ void main() {
     expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
   });
 
-  testWidgets('home account pages show a back arrow and return home', (
-    tester,
-  ) async {
+  testWidgets('main navigation has five grouped sections', (tester) async {
     final session = AuthSession(
       tokenStorage: _MemoryTokenStorage(token: 'valid-token'),
     );
@@ -124,14 +122,11 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    for (final tooltip in ['My profile', 'KYC documents', 'Login history']) {
-      await tester.tap(find.byTooltip(tooltip));
-      await tester.pumpAndSettle();
-      expect(find.byType(BackButton), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Dashboard unavailable'), findsOneWidget);
-    }
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    await tester.tap(find.text('Accounts').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Your accounts'), findsOneWidget);
+    expect(find.text('Profile'), findsWidgets);
   });
 
   testWidgets('signing out removes the token and returns to the public route', (

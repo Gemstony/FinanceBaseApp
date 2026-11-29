@@ -6,6 +6,7 @@ import '../../../core/theme/financebase_theme.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_state.dart';
 import '../../../core/widgets/app_loading_state.dart';
+import '../data/customer_document_types.dart';
 import '../../../routing/app_routes.dart';
 import '../../profile/data/account_media_picker.dart';
 import '../../profile/data/customer_account_api.dart';
@@ -183,14 +184,13 @@ class CustomerDocumentUploadPage extends StatefulWidget {
 class _CustomerDocumentUploadPageState
     extends State<CustomerDocumentUploadPage> {
   final _formKey = GlobalKey<FormState>();
-  final _documentType = TextEditingController();
+  String? _documentType;
   PickedMedia? _file;
   bool _isUploading = false;
   String? _error;
 
   @override
   void dispose() {
-    _documentType.dispose();
     super.dispose();
   }
 
@@ -234,7 +234,7 @@ class _CustomerDocumentUploadPageState
     });
     try {
       await widget.accountApi.uploadDocument(
-        documentType: _documentType.text.trim(),
+        documentType: _documentType!,
         bytes: file.bytes,
         filename: file.name,
       );
@@ -276,22 +276,19 @@ class _CustomerDocumentUploadPageState
                       'Accepted: PDF, JPG, PNG, DOC, or DOCX. Maximum size: 5 MB.',
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    TextFormField(
-                      controller: _documentType,
-                      maxLength: 255,
-                      textInputAction: TextInputAction.done,
+                    DropdownButtonFormField<String>(
+                      initialValue: _documentType,
                       decoration: const InputDecoration(
                         labelText: 'Document type',
-                        hintText: 'For example, National ID',
                       ),
-                      validator: (value) {
-                        final type = value?.trim() ?? '';
-                        if (type.isEmpty) return 'Enter a document type.';
-                        if (type.length > 255) {
-                          return 'Document type must be 255 characters or fewer.';
-                        }
-                        return null;
-                      },
+                      items: [
+                        for (final type in customerDocumentTypes)
+                          DropdownMenuItem(value: type, child: Text(type)),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _documentType = value),
+                      validator: (value) =>
+                          value == null ? 'Choose a document type.' : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     OutlinedButton.icon(

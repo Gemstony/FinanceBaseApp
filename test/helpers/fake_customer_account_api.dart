@@ -101,9 +101,11 @@ class FakeCustomerAccountApi implements CustomerAccountApi {
     required String documentType,
     required Uint8List bytes,
     required String filename,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     requests.add('documents:upload:$documentType:$filename:${bytes.length}');
     if (uploadDocumentError != null) throw uploadDocumentError!;
+    onSendProgress?.call(bytes.length, bytes.length);
     final document = CustomerDocument(
       id: documents.length + 1,
       documentType: documentType,

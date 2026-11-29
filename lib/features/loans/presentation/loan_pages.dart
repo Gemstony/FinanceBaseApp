@@ -155,7 +155,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _InfoCard(
-                    title: 'Balances from FinanceBase',
+                    title: 'Loan balances',
                     rows: [
                       _InfoRow(
                         label: 'Principal',

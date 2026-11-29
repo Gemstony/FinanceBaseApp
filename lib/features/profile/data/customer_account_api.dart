@@ -32,6 +32,7 @@ abstract interface class CustomerAccountApi {
     required String documentType,
     required Uint8List bytes,
     required String filename,
+    void Function(int sent, int total)? onSendProgress,
   });
 
   Future<PaginatedResult<LoginHistoryItem>> getLoginHistory({int page = 1});
@@ -134,6 +135,7 @@ class CustomerAccountApiService implements CustomerAccountApi {
     required String documentType,
     required Uint8List bytes,
     required String filename,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final response = await apiClient.post<dynamic>(
       'me/documents',
@@ -142,6 +144,7 @@ class CustomerAccountApiService implements CustomerAccountApi {
         'file': MultipartFile.fromBytes(bytes, filename: filename),
       }),
       options: Options(contentType: Headers.multipartFormDataContentType),
+      onSendProgress: onSendProgress,
     );
     final envelope = _envelope(response.data);
     final data = _asMap(envelope['data']);

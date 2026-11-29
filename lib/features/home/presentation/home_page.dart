@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/config/institution_brand.dart';
 import '../../../core/theme/financebase_theme.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_state.dart';
@@ -11,20 +12,16 @@ class HomePage extends StatefulWidget {
     super.key,
     this.dashboardApi,
     this.onSignOut,
-    this.onOpenProfile,
-    this.onOpenDocuments,
-    this.onOpenLoginHistory,
     this.onOpenLoans,
+    this.onOpenLoanApplications,
     this.onOpenRepayments,
     this.onOpenSavings,
   });
 
   final DashboardApi? dashboardApi;
   final Future<void> Function()? onSignOut;
-  final VoidCallback? onOpenProfile;
-  final VoidCallback? onOpenDocuments;
-  final VoidCallback? onOpenLoginHistory;
   final VoidCallback? onOpenLoans;
+  final VoidCallback? onOpenLoanApplications;
   final VoidCallback? onOpenRepayments;
   final VoidCallback? onOpenSavings;
 
@@ -69,38 +66,8 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('FinanceBase'),
+        title: Text(InstitutionBrand.name),
         actions: [
-          if (widget.onOpenProfile != null)
-            IconButton(
-              tooltip: 'My profile',
-              onPressed: widget.onOpenProfile,
-              icon: const Icon(Icons.person_outline),
-            ),
-          if (widget.onOpenDocuments != null)
-            IconButton(
-              tooltip: 'KYC documents',
-              onPressed: widget.onOpenDocuments,
-              icon: const Icon(Icons.folder_open_outlined),
-            ),
-          if (widget.onOpenLoginHistory != null)
-            IconButton(
-              tooltip: 'Login history',
-              onPressed: widget.onOpenLoginHistory,
-              icon: const Icon(Icons.history),
-            ),
-          if (widget.onOpenLoans != null)
-            IconButton(
-              tooltip: 'Loans',
-              onPressed: widget.onOpenLoans,
-              icon: const Icon(Icons.account_balance_wallet_outlined),
-            ),
-          if (widget.onOpenRepayments != null)
-            IconButton(
-              tooltip: 'Repayments',
-              onPressed: widget.onOpenRepayments,
-              icon: const Icon(Icons.receipt_long_outlined),
-            ),
           if (widget.onSignOut != null)
             IconButton(
               tooltip: 'Sign out',
@@ -164,7 +131,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Balances are read from your FinanceBase records.',
+            'A clear view of the accounts and activity you manage here.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -216,16 +183,43 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: AppSpacing.md),
           _NextDueCard(due: snapshot.nextDue),
           const SizedBox(height: AppSpacing.md),
-          if (widget.onOpenSavings != null)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.savings_outlined),
-                title: const Text('Savings accounts'),
-                subtitle: const Text('View account balances and transactions'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: widget.onOpenSavings,
-              ),
-            ),
+          const SizedBox(height: AppSpacing.md),
+          Text('Quick actions', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.sm),
+          GridView.count(
+            crossAxisCount: 2,
+            crossAxisSpacing: AppSpacing.sm,
+            mainAxisSpacing: AppSpacing.sm,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.8,
+            children: [
+              if (widget.onOpenLoans != null)
+                _QuickAction(
+                  label: 'Loans',
+                  icon: Icons.account_balance_wallet_outlined,
+                  onTap: widget.onOpenLoans!,
+                ),
+              if (widget.onOpenSavings != null)
+                _QuickAction(
+                  label: 'Savings',
+                  icon: Icons.savings_outlined,
+                  onTap: widget.onOpenSavings!,
+                ),
+              if (widget.onOpenRepayments != null)
+                _QuickAction(
+                  label: 'Payments',
+                  icon: Icons.receipt_long_outlined,
+                  onTap: widget.onOpenRepayments!,
+                ),
+              if (widget.onOpenLoanApplications != null)
+                _QuickAction(
+                  label: 'Applications',
+                  icon: Icons.assignment_outlined,
+                  onTap: widget.onOpenLoanApplications!,
+                ),
+            ],
+          ),
           if (_loading) const LinearProgressIndicator(),
         ],
       ),
@@ -258,6 +252,45 @@ class _MetricCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(value, style: Theme.of(context).textTheme.titleMedium),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(icon, color: colors.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.titleSmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

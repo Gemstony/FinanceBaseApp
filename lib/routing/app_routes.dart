@@ -5,14 +5,18 @@ import '../core/auth/auth_session.dart';
 import '../core/errors/api_exception.dart';
 import '../core/widgets/app_error_state.dart';
 import '../core/widgets/app_loading_state.dart';
+import '../core/widgets/main_navigation_shell.dart';
 import '../features/auth/data/auth_api_service.dart';
 import '../features/auth/data/password_reset_flow.dart';
 import '../features/auth/presentation/auth_pages.dart';
 import '../features/documents/presentation/documents_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/home/presentation/accounts_page.dart';
 import '../features/home/data/customer_dashboard_api.dart';
 import '../features/loans/data/loan_api.dart';
+import '../features/loans/data/loan_application_api.dart';
 import '../features/loans/presentation/loan_pages.dart';
+import '../features/loans/presentation/loan_application_pages.dart';
 import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
@@ -29,6 +33,7 @@ abstract final class AppRoutes {
   static const resetOtp = '/reset-password/verify';
   static const newPassword = '/reset-password/new';
   static const home = '/home';
+  static const accounts = '/accounts';
   static const profile = '/profile';
   static const profileEdit = '/profile/edit';
   static const documents = '/documents';
@@ -36,6 +41,9 @@ abstract final class AppRoutes {
   static const loginHistory = '/profile/login-history';
   static const loans = '/loans';
   static const loanDetail = '/loans/:loanId';
+  static const loanApplications = '/loan-applications';
+  static const loanApplicationNew = '/loan-applications/new/:productId';
+  static const loanApplicationDetail = '/loan-applications/:applicationId';
   static const loanSchedule = '/loans/:loanId/schedule';
   static const loanRepayments = '/loans/:loanId/repayments';
   static const repayments = '/repayments';
@@ -44,6 +52,12 @@ abstract final class AppRoutes {
   static const loading = '/loading';
 
   static String loanDetailPath(int loanId) => '/loans/$loanId';
+
+  static String loanApplicationNewPath(int productId) =>
+      '/loan-applications/new/$productId';
+
+  static String loanApplicationDetailPath(int applicationId) =>
+      '/loan-applications/$applicationId';
 
   static String loanSchedulePath(int loanId) => '/loans/$loanId/schedule';
 
@@ -59,6 +73,7 @@ abstract final class AppRouter {
     required AuthApi authApi,
     required CustomerAccountApi accountApi,
     LoanApi? loanApi,
+    LoanApplicationApi? loanApplicationApi,
     SavingsApi? savingsApi,
     DashboardApi? dashboardApi,
     Future<void> Function()? clearCustomerCache,
@@ -122,17 +137,20 @@ abstract final class AppRouter {
         }
         final isCustomerRoute = {
           AppRoutes.profile,
+          AppRoutes.accounts,
           AppRoutes.profileEdit,
           AppRoutes.documents,
           AppRoutes.documentUpload,
           AppRoutes.loginHistory,
           AppRoutes.loans,
+          AppRoutes.loanApplications,
           AppRoutes.repayments,
           AppRoutes.savings,
         }.contains(location);
         if (!authSession.isAuthenticated &&
             (isCustomerRoute ||
                 location.startsWith('/loans/') ||
+                location.startsWith('/loan-applications/') ||
                 location.startsWith('/savings/'))) {
           return AppRoutes.login;
         }
@@ -189,139 +207,189 @@ abstract final class AppRouter {
             registrationToken: state.extra! as String,
           ),
         ),
-        GoRoute(
-          path: AppRoutes.home,
-          builder: (context, state) => HomePage(
-            dashboardApi: dashboardApi,
-            onOpenProfile: () => context.push(AppRoutes.profile),
-            onOpenDocuments: () => context.push(AppRoutes.documents),
-            onOpenLoginHistory: () => context.push(AppRoutes.loginHistory),
-            onOpenLoans: loanApi == null
-                ? null
-                : () => context.push(AppRoutes.loans),
-            onOpenRepayments: loanApi == null
-                ? null
-                : () => context.push(AppRoutes.repayments),
-            onOpenSavings: savingsApi == null
-                ? null
-                : () => context.push(AppRoutes.savings),
-            onSignOut: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              var serverSignOutFailed = false;
-              try {
-                await authApi.logout();
-              } on ApiException catch (exception) {
-                serverSignOutFailed =
-                    exception.type != ApiErrorType.unauthorized;
-              } catch (_) {
-                serverSignOutFailed = true;
-              }
-              try {
-                await clearCustomerCache?.call();
-              } catch (_) {
-                // Cache cleanup must not prevent local sign-out.
-              }
-              passwordResetFlow.clear();
-              try {
-                await authSession.signOut();
-              } catch (_) {
-                try {
-                  await authSession.expireSession();
-                } catch (_) {
-                  // Keep the in-memory router unauthenticated after local cleanup errors.
-                }
-              }
-              if (serverSignOutFailed && messenger.mounted) {
-                messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Signed out on this device. Reconnect to revoke your server session.',
-                    ),
-                  ),
-                );
-              }
-            },
+        ShellRoute(
+          builder: (context, state, child) => MainNavigationShell(
+            currentLocation: state.matchedLocation,
+            child: child,
           ),
-        ),
-        GoRoute(
-          path: AppRoutes.profile,
-          builder: (context, state) =>
-              ProfilePage(accountApi: accountApi, mediaPicker: mediaPicker),
-        ),
-        GoRoute(
-          path: AppRoutes.profileEdit,
-          builder: (context, state) => ProfileEditPage(
-            accountApi: accountApi,
-            profile: state.extra! as CustomerProfile,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.documents,
-          builder: (context, state) => CustomerDocumentsPage(
-            accountApi: accountApi,
-            mediaPicker: mediaPicker,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.documentUpload,
-          builder: (context, state) => CustomerDocumentUploadPage(
-            accountApi: accountApi,
-            mediaPicker: mediaPicker,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.loginHistory,
-          builder: (context, state) => LoginHistoryPage(accountApi: accountApi),
-        ),
-        if (loanApi != null) ...[
-          GoRoute(
-            path: AppRoutes.loans,
-            builder: (context, state) => LoansPage(loanApi: loanApi),
-          ),
-          GoRoute(
-            path: AppRoutes.loanDetail,
-            builder: (context, state) => LoanDetailPage(
-              loanApi: loanApi,
-              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+          routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (context, state) => HomePage(
+                dashboardApi: dashboardApi,
+                onOpenLoans: loanApi == null
+                    ? null
+                    : () => context.push(AppRoutes.loans),
+                onOpenLoanApplications: loanApplicationApi == null
+                    ? null
+                    : () => context.push(AppRoutes.loanApplications),
+                onOpenRepayments: loanApi == null
+                    ? null
+                    : () => context.push(AppRoutes.repayments),
+                onOpenSavings: savingsApi == null
+                    ? null
+                    : () => context.push(AppRoutes.savings),
+                onSignOut: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  var serverSignOutFailed = false;
+                  try {
+                    await authApi.logout();
+                  } on ApiException catch (exception) {
+                    serverSignOutFailed =
+                        exception.type != ApiErrorType.unauthorized;
+                  } catch (_) {
+                    serverSignOutFailed = true;
+                  }
+                  try {
+                    await clearCustomerCache?.call();
+                  } catch (_) {
+                    // Cache cleanup must not prevent local sign-out.
+                  }
+                  passwordResetFlow.clear();
+                  try {
+                    await authSession.signOut();
+                  } catch (_) {
+                    try {
+                      await authSession.expireSession();
+                    } catch (_) {
+                      // Keep the in-memory router unauthenticated after local cleanup errors.
+                    }
+                  }
+                  if (serverSignOutFailed && messenger.mounted) {
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Signed out on this device. Reconnect to revoke your server session.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
             ),
-          ),
-          GoRoute(
-            path: AppRoutes.loanSchedule,
-            builder: (context, state) => LoanSchedulePage(
-              loanApi: loanApi,
-              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+            GoRoute(
+              path: AppRoutes.accounts,
+              builder: (context, state) => AccountsPage(
+                onOpenLoans: () => context.push(AppRoutes.loans),
+                onOpenSavings: () => context.push(AppRoutes.savings),
+              ),
             ),
-          ),
-          GoRoute(
-            path: AppRoutes.loanRepayments,
-            builder: (context, state) => LoanRepaymentsPage(
-              loanApi: loanApi,
-              loanId: int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (context, state) =>
+                  ProfilePage(accountApi: accountApi, mediaPicker: mediaPicker),
             ),
-          ),
-          GoRoute(
-            path: AppRoutes.repayments,
-            builder: (context, state) => AllRepaymentsPage(loanApi: loanApi),
-          ),
-        ],
-        if (savingsApi != null)
-          GoRoute(
-            path: AppRoutes.savings,
-            builder: (context, state) =>
-                SavingsAccountsPage(savingsApi: savingsApi),
-          ),
-        if (savingsApi != null)
-          GoRoute(
-            path: AppRoutes.savingsTransactions,
-            builder: (context, state) => SavingsTransactionsPage(
-              savingsApi: savingsApi,
-              accountId:
-                  int.tryParse(state.pathParameters['accountId'] ?? '') ?? -1,
-              accountNumber: state.extra is String
-                  ? state.extra! as String
-                  : null,
+            GoRoute(
+              path: AppRoutes.profileEdit,
+              builder: (context, state) => ProfileEditPage(
+                accountApi: accountApi,
+                profile: state.extra! as CustomerProfile,
+              ),
             ),
-          ),
+            GoRoute(
+              path: AppRoutes.documents,
+              builder: (context, state) => CustomerDocumentsPage(
+                accountApi: accountApi,
+                mediaPicker: mediaPicker,
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.documentUpload,
+              builder: (context, state) => CustomerDocumentUploadPage(
+                accountApi: accountApi,
+                mediaPicker: mediaPicker,
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.loginHistory,
+              builder: (context, state) =>
+                  LoginHistoryPage(accountApi: accountApi),
+            ),
+            if (loanApi != null) ...[
+              GoRoute(
+                path: AppRoutes.loans,
+                builder: (context, state) => LoansPage(loanApi: loanApi),
+              ),
+              GoRoute(
+                path: AppRoutes.loanDetail,
+                builder: (context, state) => LoanDetailPage(
+                  loanApi: loanApi,
+                  loanId:
+                      int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.loanSchedule,
+                builder: (context, state) => LoanSchedulePage(
+                  loanApi: loanApi,
+                  loanId:
+                      int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.loanRepayments,
+                builder: (context, state) => LoanRepaymentsPage(
+                  loanApi: loanApi,
+                  loanId:
+                      int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.repayments,
+                builder: (context, state) =>
+                    AllRepaymentsPage(loanApi: loanApi),
+              ),
+            ],
+            if (loanApplicationApi != null) ...[
+              GoRoute(
+                path: AppRoutes.loanApplications,
+                builder: (context, state) =>
+                    LoanApplicationsPage(applicationApi: loanApplicationApi),
+              ),
+              GoRoute(
+                path: AppRoutes.loanApplicationNew,
+                builder: (context, state) => LoanApplicationWizardPage(
+                  applicationApi: loanApplicationApi,
+                  accountApi: accountApi,
+                  mediaPicker: mediaPicker,
+                  productId:
+                      int.tryParse(state.pathParameters['productId'] ?? '') ??
+                      -1,
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.loanApplicationDetail,
+                builder: (context, state) => LoanApplicationDetailPage(
+                  applicationApi: loanApplicationApi,
+                  applicationId:
+                      int.tryParse(
+                        state.pathParameters['applicationId'] ?? '',
+                      ) ??
+                      -1,
+                ),
+              ),
+            ],
+            if (savingsApi != null)
+              GoRoute(
+                path: AppRoutes.savings,
+                builder: (context, state) =>
+                    SavingsAccountsPage(savingsApi: savingsApi),
+              ),
+            if (savingsApi != null)
+              GoRoute(
+                path: AppRoutes.savingsTransactions,
+                builder: (context, state) => SavingsTransactionsPage(
+                  savingsApi: savingsApi,
+                  accountId:
+                      int.tryParse(state.pathParameters['accountId'] ?? '') ??
+                      -1,
+                  accountNumber: state.extra is String
+                      ? state.extra! as String
+                      : null,
+                ),
+              ),
+          ],
+        ),
         GoRoute(
           path: AppRoutes.loading,
           builder: (context, state) => const Scaffold(

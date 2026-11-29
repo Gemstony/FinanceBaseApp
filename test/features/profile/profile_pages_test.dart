@@ -200,7 +200,10 @@ void main() {
     await tester.tap(find.text('Upload document'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField), 'National ID');
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('NIDA ID').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Choose file'));
     await tester.pumpAndSettle();
     expect(
@@ -223,11 +226,11 @@ void main() {
     await tester.tap(find.text('Upload document'));
     await tester.pumpAndSettle();
 
-    expect(find.text('National ID'), findsOneWidget);
+    expect(find.text('NIDA ID'), findsOneWidget);
     expect(accountApi.documents.single.originalFilename, 'identity.pdf');
     expect(
       accountApi.requests,
-      contains('documents:upload:National ID:identity.pdf:4'),
+      contains('documents:upload:NIDA ID:identity.pdf:4'),
     );
   });
 

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/auth/auth_session.dart';
 import 'core/config/app_config.dart';
+import 'core/config/institution_brand.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/secure_api_cache.dart';
 import 'core/storage/secure_token_storage.dart';
@@ -10,6 +11,7 @@ import 'core/theme/financebase_theme.dart';
 import 'features/auth/data/auth_api_service.dart';
 import 'features/auth/data/password_reset_flow.dart';
 import 'features/loans/data/loan_api.dart';
+import 'features/loans/data/loan_application_api.dart';
 import 'features/home/data/customer_dashboard_api.dart';
 import 'features/profile/data/account_media_picker.dart';
 import 'features/profile/data/customer_account_api.dart';
@@ -30,6 +32,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final AuthApiService _authApi;
   late final CustomerAccountApiService _accountApi;
   late final CustomerLoanApiService _loanApi;
+  late final CustomerLoanApplicationApiService _loanApplicationApi;
   late final CustomerSavingsApiService _savingsApi;
   late final CustomerDashboardApi _dashboardApi;
   late final SecureApiCache _apiCache;
@@ -64,6 +67,9 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
     _authApi = AuthApiService(apiClient: apiClient);
     _accountApi = CustomerAccountApiService(apiClient: apiClient);
     _loanApi = CustomerLoanApiService(apiClient: apiClient, cache: _apiCache);
+    _loanApplicationApi = CustomerLoanApplicationApiService(
+      apiClient: apiClient,
+    );
     _savingsApi = CustomerSavingsApiService(
       apiClient: apiClient,
       cache: _apiCache,
@@ -79,6 +85,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       authApi: _authApi,
       accountApi: _accountApi,
       loanApi: _loanApi,
+      loanApplicationApi: _loanApplicationApi,
       savingsApi: _savingsApi,
       dashboardApi: _dashboardApi,
       clearCustomerCache: _apiCache.clear,
@@ -97,7 +104,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'FinanceBase',
+      title: InstitutionBrand.name,
       debugShowCheckedModeBanner:
           widget.config.environment == AppEnvironment.development,
       theme: FinanceBaseTheme.light,

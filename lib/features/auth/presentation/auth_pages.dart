@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_session.dart';
 import '../../../core/errors/api_exception.dart';
+import '../../../core/config/institution_brand.dart';
 import '../../../core/theme/financebase_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -73,7 +74,8 @@ class _LoginPageState extends State<LoginPage> {
     return _AuthPageFrame(
       eyebrow: 'WELCOME BACK',
       title: 'Your finances,\nwithin reach.',
-      subtitle: 'Sign in with the customer number registered with FinanceBase.',
+      subtitle:
+          'Sign in with the customer number registered with ${InstitutionBrand.name}.',
       children: [
         Form(
           key: _formKey,
@@ -1114,12 +1116,11 @@ class _AuthPageFrame extends StatelessWidget {
                             padding: const EdgeInsets.all(5),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: Image.asset(
-                                'assets/images/site_logo.png',
-                                width: 128,
-                                height: 128,
-                                fit: BoxFit.cover,
-                                semanticLabel: 'FinanceBase',
+                              child: Icon(
+                                Icons.account_balance_rounded,
+                                size: 64,
+                                color: Theme.of(context).colorScheme.primary,
+                                semanticLabel: 'Institution account',
                               ),
                             ),
                           ),
@@ -1175,7 +1176,7 @@ class _AuthPageFrame extends StatelessWidget {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              'FinanceBase secure access',
+                              '${InstitutionBrand.name} secure access',
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(color: colors.onSurfaceVariant),
                             ),
