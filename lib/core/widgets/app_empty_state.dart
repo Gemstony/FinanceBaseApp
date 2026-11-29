@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../theme/financebase_theme.dart';
 
@@ -28,16 +29,19 @@ class AppEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            LocalizedText(
               title,
               style: Theme.of(context).textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(message, textAlign: TextAlign.center),
+            LocalizedText(message, textAlign: TextAlign.center),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+              OutlinedButton(
+                onPressed: onAction,
+                child: LocalizedText(actionLabel!),
+              ),
             ],
           ],
         ),

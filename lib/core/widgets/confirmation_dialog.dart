@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 Future<bool?> showConfirmationDialog({
   required BuildContext context,
@@ -11,16 +12,16 @@ Future<bool?> showConfirmationDialog({
   return showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
+      title: LocalizedText(title),
+      content: LocalizedText(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
+          child: LocalizedText(cancelLabel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(
+          child: LocalizedText(
             confirmLabel,
             style: isDestructive
                 ? TextStyle(color: Theme.of(context).colorScheme.error)

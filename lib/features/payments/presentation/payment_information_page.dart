@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -89,7 +90,7 @@ class _PaymentInformationPageState extends State<PaymentInformationPage> {
       setState(() => _controlNumberRequestSent = true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
+          content: LocalizedText(
             'Your control-number request was received. Refresh to check availability.',
           ),
         ),
@@ -112,14 +113,17 @@ class _PaymentInformationPageState extends State<PaymentInformationPage> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to copy the control number.')),
+          const SnackBar(
+            content: LocalizedText('Unable to copy the control number.'),
+          ),
         );
       }
       return;
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Control number copied.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: LocalizedText('Control number copied.')),
+    );
   }
 
   void _startStatusCheck() {
@@ -211,12 +215,12 @@ class _PaymentInformationPageState extends State<PaymentInformationPage> {
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             if (_error != null) _InlineError(message: _error!),
-            Text(
+            LocalizedText(
               'Pay your loan',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Loan ${instructions.loanNumber}'),
+            LocalizedText('Loan ${instructions.loanNumber}'),
             const SizedBox(height: AppSpacing.md),
             _PaymentBalanceCard(amount: instructions.outstandingBalance),
             const SizedBox(height: AppSpacing.md),
@@ -256,7 +260,7 @@ class _PaymentInformationPageState extends State<PaymentInformationPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.receipt_long_outlined),
-                label: Text(
+                label: LocalizedText(
                   _controlNumberRequestSent
                       ? 'Control number requested'
                       : 'Request control number',
@@ -274,7 +278,7 @@ class _PaymentInformationPageState extends State<PaymentInformationPage> {
               onPressed: () =>
                   context.push(AppRoutes.loanRepaymentsPath(widget.loanId)),
               icon: const Icon(Icons.history),
-              label: const Text('Repayment history and receipts'),
+              label: const LocalizedText('Repayment history and receipts'),
             ),
           ],
         ),
@@ -288,7 +292,7 @@ class _PaymentAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AppBar(title: const Text('Make a payment'));
+      AppBar(title: const LocalizedText('Make a payment'));
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -306,14 +310,14 @@ class _PaymentBalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Outstanding loan balance'),
+          const LocalizedText('Outstanding loan balance'),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          LocalizedText(
             amount == null ? 'Not available' : amount!.toStringAsFixed(2),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.xs),
-          const Text(
+          const LocalizedText(
             'This is the balance returned by your institution, not a separate '
             'installment amount.',
           ),
@@ -338,7 +342,7 @@ class _ControlNumberCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Control number'),
+            const LocalizedText('Control number'),
             const SizedBox(height: AppSpacing.xs),
             SelectableText(
               number ?? 'Not available',
@@ -351,16 +355,18 @@ class _ControlNumberCard extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: () => onCopy(number),
                   icon: const Icon(Icons.copy),
-                  label: const Text('Copy exact number'),
+                  label: const LocalizedText('Copy exact number'),
                 ),
               ),
             if (instructions.reference != null)
-              Text('Reference: ${instructions.reference}'),
+              LocalizedText('Reference: ${instructions.reference}'),
             if (instructions.provider != null)
-              Text('Payment provider: ${instructions.provider}'),
+              LocalizedText('Payment provider: ${instructions.provider}'),
             if (instructions.generatedAt != null)
-              Text('Generated: ${_formatDate(instructions.generatedAt!)}'),
-            Text(
+              LocalizedText(
+                'Generated: ${_formatDate(instructions.generatedAt!)}',
+              ),
+            LocalizedText(
               instructions.expiresAt == null
                   ? 'No expiry information was provided.'
                   : 'Expires: ${_formatDate(instructions.expiresAt!)}',
@@ -381,8 +387,11 @@ class _PaymentInstructionsCard extends StatelessWidget {
     child: ExpansionTile(
       key: const Key('payment-instructions'),
       leading: const Icon(Icons.receipt_long_outlined),
-      title: Text('How to pay', style: Theme.of(context).textTheme.titleMedium),
-      subtitle: const Text('Choose your payment provider'),
+      title: LocalizedText(
+        'How to pay',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      subtitle: const LocalizedText('Choose your payment provider'),
       children: [
         for (final provider in _paymentProviders)
           _ProviderInstructionTile(provider: provider),
@@ -411,8 +420,8 @@ class _ProviderInstructionTile extends StatelessWidget {
         AppSpacing.md,
         AppSpacing.md,
       ),
-      title: Text(provider.name),
-      subtitle: Text(provider.channelLabel),
+      title: LocalizedText(provider.name),
+      subtitle: LocalizedText(provider.channelLabel),
       children: [
         for (var index = 0; index < steps.length; index++)
           _InstructionLine(number: index + 1, text: steps[index]),
@@ -436,10 +445,13 @@ class _InstructionLine extends StatelessWidget {
         CircleAvatar(
           radius: 12,
           backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-          child: Text('$number', style: Theme.of(context).textTheme.labelSmall),
+          child: LocalizedText(
+            '$number',
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(text)),
+        Expanded(child: LocalizedText(text)),
       ],
     ),
   );
@@ -462,7 +474,7 @@ class _PaymentSecurityCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LocalizedText(
               'Payment security',
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -473,8 +485,8 @@ class _PaymentSecurityCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('•  '),
-                    Expanded(child: Text(note)),
+                    const LocalizedText('•  '),
+                    Expanded(child: LocalizedText(note)),
                   ],
                 ),
               ),
@@ -597,16 +609,19 @@ class _PaymentStatusCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: Theme.of(context).textTheme.titleMedium),
+            LocalizedText(
+              label,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             if (status?.lastPayment?.amount != null)
-              Text(
+              LocalizedText(
                 'Latest provider payment: '
                 '${status!.lastPayment!.amount!.toStringAsFixed(2)}',
               ),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
+                child: LocalizedText(
                   error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
@@ -614,7 +629,7 @@ class _PaymentStatusCard extends StatelessWidget {
             if (isChecking)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
+                child: LocalizedText(
                   "Checking your institution's records. "
                   '$secondsRemaining seconds remaining.',
                 ),
@@ -622,7 +637,7 @@ class _PaymentStatusCard extends StatelessWidget {
             if (windowEnded)
               const Padding(
                 padding: EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
+                child: LocalizedText(
                   'Not confirmed within 60 seconds. The payment may still '
                   'be processing; check again later.',
                 ),
@@ -636,7 +651,9 @@ class _PaymentStatusCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.sync),
-              label: Text(isChecking ? 'Checking...' : 'Check payment status'),
+              label: LocalizedText(
+                isChecking ? 'Checking...' : 'Check payment status',
+              ),
             ),
           ],
         ),
@@ -654,7 +671,7 @@ class _NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Text(message),
+      child: LocalizedText(message),
     ),
   );
 }
@@ -667,7 +684,7 @@ class _InlineError extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: Text(
+    child: LocalizedText(
       message,
       style: TextStyle(color: Theme.of(context).colorScheme.error),
     ),

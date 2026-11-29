@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -123,18 +124,19 @@ class _ProfilePageState extends State<ProfilePage> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: LocalizedText(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My profile'),
+        title: const LocalizedText('My profile'),
         actions: [
+          const LocaleSelector(),
           if (_profile != null)
             IconButton(
-              tooltip: 'Edit profile',
+              tooltip: AppStrings.of(context).text('Edit profile'),
               onPressed: _editProfile,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -213,21 +215,21 @@ class _ProfilePageState extends State<ProfilePage> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.folder_open_outlined),
-                        title: const Text('KYC documents'),
+                        title: const LocalizedText('KYC documents'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.documents),
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.history),
-                        title: const Text('Login history'),
+                        title: const LocalizedText('Login history'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.loginHistory),
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.notifications_outlined),
-                        title: const Text('Notifications'),
+                        title: const LocalizedText('Notifications'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.notifications),
                       ),
@@ -248,13 +250,13 @@ class _ProfilePageState extends State<ProfilePage> {
           children: [
             _ProfileAvatar(profile: profile, pendingPhoto: photo),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            LocalizedText(
               profile.fullName.isEmpty ? 'Your account' : profile.fullName,
               style: Theme.of(context).textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(profile.customerNumber),
+            LocalizedText(profile.customerNumber),
             const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: AppSpacing.sm,
@@ -266,20 +268,20 @@ class _ProfilePageState extends State<ProfilePage> {
                       ? null
                       : () => _choosePhoto(useCamera: false),
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Choose photo'),
+                  label: const LocalizedText('Choose photo'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _isUploadingPhoto
                       ? null
                       : () => _choosePhoto(useCamera: true),
                   icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Take photo'),
+                  label: const LocalizedText('Take photo'),
                 ),
               ],
             ),
             if (photo != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
+              LocalizedText(
                 '${photo.name} · ${_formatBytes(photo.sizeInBytes)}',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
@@ -293,13 +295,15 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.cloud_upload_outlined),
-                label: Text(_isUploadingPhoto ? 'Uploading...' : 'Save photo'),
+                label: LocalizedText(
+                  _isUploadingPhoto ? 'Uploading...' : 'Save photo',
+                ),
               ),
               TextButton(
                 onPressed: _isUploadingPhoto
                     ? null
                     : () => setState(() => _pendingPhoto = null),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
             ],
           ],
@@ -315,7 +319,10 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            LocalizedText(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
             ...children,
           ],
@@ -516,7 +523,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: const LocalizedText('Edit profile')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
@@ -528,7 +535,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Update contact details',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -536,16 +543,17 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                     TextFormField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone number',
-                        helperText:
-                            'A code will be sent to verify a new number.',
+                      decoration: InputDecoration(
+                        labelText: AppStrings.of(context).text('Phone number'),
+                        helperText: AppStrings.of(
+                          context,
+                        ).text('A code will be sent to verify a new number.'),
                       ).copyWith(errorText: _fieldErrors['phone']),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     OutlinedButton(
                       onPressed: _isSendingOtp ? null : _startPhoneChange,
-                      child: Text(
+                      child: LocalizedText(
                         _isSendingOtp
                             ? 'Sending code...'
                             : 'Verify phone change',
@@ -556,20 +564,21 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         controller: _otp,
                         keyboardType: TextInputType.number,
                         maxLength: 6,
-                        decoration: const InputDecoration(
-                          labelText: 'SMS verification code',
+                        decoration: InputDecoration(
+                          labelText: AppStrings.of(context)
+                              .text('SMS verification code'),
                         ).copyWith(errorText: _fieldErrors['otp']),
                       ),
                       FilledButton(
                         onPressed: _isVerifyingPhone
                             ? null
                             : _verifyPhoneChange,
-                        child: Text(
+                        child: LocalizedText(
                           _isVerifyingPhone ? 'Verifying...' : 'Confirm phone',
                         ),
                       ),
                     ],
-                    if (_phoneHint != null) Text(_phoneHint!),
+                    if (_phoneHint != null) LocalizedText(_phoneHint!),
                     const SizedBox(height: AppSpacing.lg),
                     AppTextField(
                       label: 'Email address',
@@ -582,7 +591,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         if (email.isEmpty ||
                             !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                 .hasMatch(email)) {
-                          return 'Enter a valid email address.';
+                          return AppStrings.of(context)
+                              .text('Enter a valid email address.');
                         }
                         return null;
                       },
@@ -593,7 +603,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                       maxLines: 3,
                       maxLength: 2000,
                       decoration: InputDecoration(
-                        labelText: 'Address',
+                        labelText: AppStrings.of(context).text('Address'),
                         errorText: _fieldErrors['address'],
                       ),
                     ),
@@ -601,7 +611,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                       controller: _occupation,
                       maxLength: 255,
                       decoration: InputDecoration(
-                        labelText: 'Occupation',
+                        labelText: AppStrings.of(context).text('Occupation'),
                         errorText: _fieldErrors['occupation'],
                       ),
                     ),
@@ -611,7 +621,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         decimal: true,
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Monthly income',
+                        labelText: AppStrings.of(context)
+                            .text('Monthly income'),
                         errorText: _fieldErrors['monthly_income'],
                       ),
                       validator: (value) {
@@ -619,7 +630,9 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         return RegExp(r'^\d{1,13}(?:\.\d{1,2})?$')
                                 .hasMatch(value.trim())
                             ? null
-                            : 'Enter a non-negative amount with up to two decimals.';
+                            : AppStrings.of(context).text(
+                                'Enter a non-negative amount with up to two decimals.',
+                              );
                       },
                     ),
                     TextFormField(
@@ -627,7 +640,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                       readOnly: true,
                       onTap: _selectDateOfBirth,
                       decoration: InputDecoration(
-                        labelText: 'Date of birth',
+                        labelText: AppStrings.of(context).text('Date of birth'),
                         suffixIcon: const Icon(Icons.calendar_month_outlined),
                         errorText: _fieldErrors['date_of_birth'],
                       ),
@@ -635,22 +648,28 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                     DropdownButtonFormField<String>(
                       initialValue: _gender,
                       decoration: InputDecoration(
-                        labelText: 'Gender',
+                        labelText: AppStrings.of(context).text('Gender'),
                         errorText: _fieldErrors['gender'],
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'male', child: Text('Male')),
+                        DropdownMenuItem(
+                          value: 'male',
+                          child: LocalizedText('Male'),
+                        ),
                         DropdownMenuItem(
                           value: 'female',
-                          child: Text('Female'),
+                          child: LocalizedText('Female'),
                         ),
-                        DropdownMenuItem(value: 'other', child: Text('Other')),
+                        DropdownMenuItem(
+                          value: 'other',
+                          child: LocalizedText('Other'),
+                        ),
                       ],
                       onChanged: (value) => setState(() => _gender = value),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      Text(
+                      LocalizedText(
                         _error!,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
@@ -665,7 +684,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Save changes'),
+                          : const LocalizedText('Save changes'),
                     ),
                   ],
                 ),
@@ -751,7 +770,7 @@ class _LoginHistoryPageState extends State<LoginHistoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Login history')),
+      appBar: AppBar(title: const LocalizedText('Login history')),
       body: _isLoading && _items.isEmpty
           ? const AppLoadingState(message: 'Loading login history...')
           : _error != null && _items.isEmpty
@@ -782,8 +801,10 @@ class _LoginHistoryPageState extends State<LoginHistoryPage> {
                         leading: const CircleAvatar(
                           child: Icon(Icons.security_outlined),
                         ),
-                        title: Text(_eventLabel(item.event)),
-                        subtitle: Text(_formatTimestamp(item.createdAt)),
+                        title: LocalizedText(_eventLabel(item.event)),
+                        subtitle: LocalizedText(
+                          _formatTimestamp(item.createdAt),
+                        ),
                       ),
                     ),
                   if (_error != null && _items.isNotEmpty)
@@ -791,7 +812,7 @@ class _LoginHistoryPageState extends State<LoginHistoryPage> {
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.sm,
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         _error!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -813,7 +834,7 @@ class _LoginHistoryPageState extends State<LoginHistoryPage> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Load more'),
+                            : const LocalizedText('Load more'),
                       ),
                     ),
                 ],
@@ -838,7 +859,7 @@ class _DetailRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 2,
-            child: Text(
+            child: LocalizedText(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -848,7 +869,7 @@ class _DetailRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             flex: 3,
-            child: Text(value.isEmpty ? 'Not available' : value),
+            child: LocalizedText(value.isEmpty ? 'Not available' : value),
           ),
         ],
       ),
@@ -867,7 +888,7 @@ class _ProfileAvatar extends StatelessWidget {
     final fallback = CircleAvatar(
       radius: 46,
       backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      child: Text(
+      child: LocalizedText(
         profile.fullName.isEmpty
             ? 'FB'
             : profile.fullName

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -51,7 +52,7 @@ class _PaymentDocumentActionState extends State<PaymentDocumentAction> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: LocalizedText(message)));
   }
 
   @override
@@ -63,7 +64,7 @@ class _PaymentDocumentActionState extends State<PaymentDocumentAction> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.picture_as_pdf_outlined),
-    label: Text(_isLoading ? 'Loading PDF...' : widget.label),
+    label: LocalizedText(_isLoading ? 'Loading PDF...' : widget.label),
   );
 }
 
@@ -114,7 +115,7 @@ class _PaymentPdfViewerPageState extends State<PaymentPdfViewerPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title)),
+    appBar: AppBar(title: LocalizedText(widget.title)),
     body: _error != null
         ? AppErrorState(
             title: 'Document unavailable',

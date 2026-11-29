@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../theme/financebase_theme.dart';
 
@@ -26,19 +27,19 @@ class AppErrorState extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: colors.error),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            LocalizedText(
               title,
               style: Theme.of(context).textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(message, textAlign: TextAlign.center),
+            LocalizedText(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.lg),
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Try again'),
+                label: const LocalizedText('Try again'),
               ),
             ],
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_state.dart';
@@ -32,14 +33,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
         final controller = widget.controller;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Notifications'),
+            title: const LocalizedText('Notifications'),
             actions: [
               if (controller.unreadCount > 0)
                 TextButton(
                   onPressed: controller.isRequestInProgress
                       ? null
                       : controller.markAllRead,
-                  child: const Text('Mark all read'),
+                  child: const LocalizedText('Mark all read'),
                 ),
             ],
           ),
@@ -96,7 +97,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             if (controller.error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
+                child: LocalizedText(
                   controller.error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
@@ -148,7 +149,7 @@ class _NotificationTile extends StatelessWidget {
         title: Row(
           children: [
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 notification.title,
                 style: TextStyle(
                   fontWeight: notification.isRead
@@ -173,9 +174,9 @@ class _NotificationTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(notification.message),
+              LocalizedText(notification.message),
               const SizedBox(height: 6),
-              Text(
+              LocalizedText(
                 _dateLabel(notification.createdAt),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -191,7 +192,7 @@ class _NotificationTile extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : IconButton(
-                tooltip: 'Mark as read',
+                tooltip: AppStrings.of(context).text('Mark as read'),
                 onPressed: onMarkRead,
                 icon: const Icon(Icons.mark_email_read_outlined),
               ),

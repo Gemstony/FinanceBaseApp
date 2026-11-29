@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../localization/app_strings.dart';
 import '../../features/notifications/data/customer_notifications_api.dart';
 import '../../features/notifications/presentation/notification_center_controller.dart';
 import '../auth/auth_session.dart';
@@ -20,34 +21,6 @@ class MainNavigationShell extends StatefulWidget {
   final String currentLocation;
   final AuthSession authSession;
   final CustomerNotificationsApi? notificationsApi;
-
-  static const _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.dashboard_outlined),
-      selectedIcon: Icon(Icons.dashboard),
-      label: 'Home',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.account_balance_wallet_outlined),
-      selectedIcon: Icon(Icons.account_balance_wallet),
-      label: 'Accounts',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.receipt_long_outlined),
-      selectedIcon: Icon(Icons.receipt_long),
-      label: 'Payments',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.assignment_outlined),
-      selectedIcon: Icon(Icons.assignment),
-      label: 'Applications',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: 'Profile',
-    ),
-  ];
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -157,6 +130,7 @@ class _MainNavigationShellState extends State<MainNavigationShell>
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final location = widget.currentLocation;
     final selectedIndex = location == '/home'
         ? 0
@@ -176,8 +150,30 @@ class _MainNavigationShellState extends State<MainNavigationShell>
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           destinations: [
-            ...MainNavigationShell._destinations.take(4),
-            _profileDestination(_notificationController?.unreadCount ?? 0),
+            NavigationDestination(
+              icon: const Icon(Icons.dashboard_outlined),
+              selectedIcon: const Icon(Icons.dashboard),
+              label: strings.text('Home'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: const Icon(Icons.account_balance_wallet),
+              label: strings.text('Accounts'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long),
+              label: strings.text('Payments'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.assignment_outlined),
+              selectedIcon: const Icon(Icons.assignment),
+              label: strings.text('Applications'),
+            ),
+            _profileDestination(
+              _notificationController?.unreadCount ?? 0,
+              strings.text('Profile'),
+            ),
           ],
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: (index) => context.go(
@@ -194,17 +190,17 @@ class _MainNavigationShellState extends State<MainNavigationShell>
     );
   }
 
-  NavigationDestination _profileDestination(int unreadCount) {
+  NavigationDestination _profileDestination(int unreadCount, String label) {
     Widget icon(IconData value) => Badge(
       isLabelVisible: unreadCount > 0,
-      label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+      label: LocalizedText(unreadCount > 99 ? '99+' : '$unreadCount'),
       child: Icon(value),
     );
 
     return NavigationDestination(
       icon: icon(Icons.person_outline),
       selectedIcon: icon(Icons.person),
-      label: 'Profile',
+      label: label,
     );
   }
 }

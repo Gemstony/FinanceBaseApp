@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../theme/financebase_theme.dart';
 
@@ -29,7 +30,7 @@ class AppPrimaryButton extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onPrimary,
                 ),
               )
-            : Text(label),
+            : LocalizedText(label),
       ),
     );
   }
@@ -49,7 +50,7 @@ class AppSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton(onPressed: onPressed, child: Text(label)),
+      child: OutlinedButton(onPressed: onPressed, child: LocalizedText(label)),
     );
   }
 }

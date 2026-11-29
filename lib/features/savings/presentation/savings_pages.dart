@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/financebase_theme.dart';
@@ -69,7 +70,7 @@ class _SavingsAccountCard extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(AppSpacing.md),
-        title: Text(
+        title: LocalizedText(
           account.accountNumber,
           style: Theme.of(context).textTheme.titleMedium,
         ),
@@ -78,10 +79,11 @@ class _SavingsAccountCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (account.productName != null) Text(account.productName!),
+              if (account.productName != null)
+                LocalizedText(account.productName!),
               const SizedBox(height: AppSpacing.xs),
-              Text('Status  ${_label(account.status)}'),
-              Text('Opened  ${_date(account.openedDate)}'),
+              LocalizedText('Status  ${_label(account.status)}'),
+              LocalizedText('Opened  ${_date(account.openedDate)}'),
             ],
           ),
         ),
@@ -92,11 +94,11 @@ class _SavingsAccountCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                LocalizedText(
                   _money(account.balance),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const Text('Balance'),
+                const LocalizedText('Balance'),
               ],
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -125,22 +127,23 @@ class _SavingsTransactionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     _label(transaction.transactionType),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   _money(transaction.amount),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Date  ${_dateTime(transaction.createdAt)}'),
-            Text('Reference  ${transaction.reference}'),
-            Text('Balance after  ${_money(transaction.balanceAfter)}'),
-            if (transaction.description != null) Text(transaction.description!),
+            LocalizedText('Date  ${_dateTime(transaction.createdAt)}'),
+            LocalizedText('Reference  ${transaction.reference}'),
+            LocalizedText('Balance after  ${_money(transaction.balanceAfter)}'),
+            if (transaction.description != null)
+              LocalizedText(transaction.description!),
           ],
         ),
       ),

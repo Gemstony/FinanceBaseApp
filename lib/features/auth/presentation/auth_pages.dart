@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_session.dart';
@@ -88,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.text,
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your customer number.'
+                    ? AppStrings.of(context).text('Enter your customer number.')
                     : null,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -98,9 +99,11 @@ class _LoginPageState extends State<LoginPage> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: AppStrings.of(context).text('Password'),
                   suffixIcon: IconButton(
-                    tooltip: _showPassword ? 'Hide password' : 'Show password',
+                    tooltip: AppStrings.of(
+                      context,
+                    ).text(_showPassword ? 'Hide password' : 'Show password'),
                     onPressed: () =>
                         setState(() => _showPassword = !_showPassword),
                     icon: Icon(
@@ -109,14 +112,14 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Enter your password.'
+                    ? AppStrings.of(context).text('Enter your password.')
                     : null,
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.go(AppRoutes.forgotPassword),
-                  child: const Text('Forgot password?'),
+                  child: const LocalizedText('Forgot password?'),
                 ),
               ),
               if (widget.notice != null) ...[
@@ -139,7 +142,9 @@ class _LoginPageState extends State<LoginPage> {
         const SizedBox(height: AppSpacing.md),
         TextButton(
           onPressed: () => context.go(AppRoutes.register),
-          child: const Text('New to mobile banking? Register your account'),
+          child: const LocalizedText(
+            'New to mobile banking? Register your account',
+          ),
         ),
       ],
     );
@@ -228,7 +233,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 controller: _customerNumber,
                 textInputAction: TextInputAction.done,
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your customer number.'
+                    ? AppStrings.of(context).text('Enter your customer number.')
                     : null,
               ),
               if (_error != null) ...[
@@ -247,7 +252,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         const SizedBox(height: AppSpacing.sm),
         TextButton(
           onPressed: () => context.go(AppRoutes.login),
-          child: const Text('Back to sign in'),
+          child: const LocalizedText('Back to sign in'),
         ),
       ],
     );
@@ -390,7 +395,7 @@ class _PasswordResetOtpPageState extends State<PasswordResetOtpPage> {
                 textInputAction: TextInputAction.done,
                 validator: (value) =>
                     value == null || !RegExp(r'^\d{6}$').hasMatch(value.trim())
-                    ? 'Enter the six-digit code.'
+                    ? AppStrings.of(context).text('Enter the six-digit code.')
                     : null,
               ),
               if (_error != null) ...[
@@ -409,7 +414,7 @@ class _PasswordResetOtpPageState extends State<PasswordResetOtpPage> {
         const SizedBox(height: AppSpacing.sm),
         TextButton(
           onPressed: _cooldownSeconds > 0 || _isResending ? null : _resend,
-          child: Text(
+          child: LocalizedText(
             _cooldownSeconds > 0
                 ? 'Resend code in ${_formatDuration(_cooldownSeconds)}'
                 : 'Resend reset code',
@@ -420,7 +425,7 @@ class _PasswordResetOtpPageState extends State<PasswordResetOtpPage> {
             widget.resetFlow.clear();
             context.go(AppRoutes.forgotPassword);
           },
-          child: const Text('Use a different customer number'),
+          child: const LocalizedText('Use a different customer number'),
         ),
       ],
     );
@@ -514,7 +519,7 @@ class _RegistrationStartPageState extends State<RegistrationStartPage> {
                 controller: _customerNumber,
                 textInputAction: TextInputAction.done,
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your customer number.'
+                    ? AppStrings.of(context).text('Enter your customer number.')
                     : null,
               ),
               if (_error != null) ...[
@@ -539,7 +544,7 @@ class _RegistrationStartPageState extends State<RegistrationStartPage> {
         const SizedBox(height: AppSpacing.md),
         TextButton(
           onPressed: () => context.go(AppRoutes.login),
-          child: const Text('Already registered? Sign in'),
+          child: const LocalizedText('Already registered? Sign in'),
         ),
       ],
     );
@@ -679,7 +684,7 @@ class _RegistrationOtpPageState extends State<RegistrationOtpPage> {
                 textInputAction: TextInputAction.done,
                 validator: (value) =>
                     value == null || !RegExp(r'^\d{6}$').hasMatch(value.trim())
-                    ? 'Enter the six-digit code.'
+                    ? AppStrings.of(context).text('Enter the six-digit code.')
                     : null,
               ),
               if (_error != null) ...[
@@ -702,7 +707,7 @@ class _RegistrationOtpPageState extends State<RegistrationOtpPage> {
         const SizedBox(height: AppSpacing.md),
         TextButton(
           onPressed: _cooldownSeconds > 0 ? null : _resend,
-          child: Text(
+          child: LocalizedText(
             _cooldownSeconds > 0
                 ? 'Resend code in ${_formatDuration(_cooldownSeconds)}'
                 : 'Resend verification code',
@@ -710,7 +715,7 @@ class _RegistrationOtpPageState extends State<RegistrationOtpPage> {
         ),
         TextButton(
           onPressed: () => context.go(AppRoutes.register),
-          child: const Text('Use a different customer number'),
+          child: const LocalizedText('Use a different customer number'),
         ),
       ],
     );
@@ -751,14 +756,15 @@ class _SetPasswordPageState extends State<SetPasswordPage> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.length < 8) {
-      return 'Use at least 8 characters.';
+      return AppStrings.of(context).text('Use at least 8 characters.');
     }
     if (!RegExp(r'[a-z]').hasMatch(value) ||
         !RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Include both uppercase and lowercase letters.';
+      return AppStrings.of(context)
+          .text('Include both uppercase and lowercase letters.');
     }
     if (!RegExp(r'\d').hasMatch(value)) {
-      return 'Include at least one number.';
+      return AppStrings.of(context).text('Include at least one number.');
     }
     return null;
   }
@@ -808,9 +814,11 @@ class _SetPasswordPageState extends State<SetPasswordPage> {
                 obscureText: !_showPassword,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: AppStrings.of(context).text('Password'),
                   suffixIcon: IconButton(
-                    tooltip: _showPassword ? 'Hide password' : 'Show password',
+                    tooltip: AppStrings.of(
+                      context,
+                    ).text(_showPassword ? 'Hide password' : 'Show password'),
                     onPressed: () =>
                         setState(() => _showPassword = !_showPassword),
                     icon: Icon(
@@ -827,11 +835,11 @@ class _SetPasswordPageState extends State<SetPasswordPage> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: 'Confirm password',
+                  labelText: AppStrings.of(context).text('Confirm password'),
                   suffixIcon: IconButton(
-                    tooltip: _showConfirmation
-                        ? 'Hide password'
-                        : 'Show password',
+                    tooltip: AppStrings.of(context).text(
+                      _showConfirmation ? 'Hide password' : 'Show password',
+                    ),
                     onPressed: () =>
                         setState(() => _showConfirmation = !_showConfirmation),
                     icon: Icon(
@@ -842,7 +850,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> {
                   ),
                 ),
                 validator: (value) => value != _password.text
-                    ? 'The passwords do not match.'
+                    ? AppStrings.of(context).text('The passwords do not match.')
                     : null,
               ),
               if (_error != null) ...[
@@ -897,14 +905,15 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.length < 8) {
-      return 'Use at least 8 characters.';
+      return AppStrings.of(context).text('Use at least 8 characters.');
     }
     if (!RegExp(r'[a-z]').hasMatch(value) ||
         !RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Include both uppercase and lowercase letters.';
+      return AppStrings.of(context)
+          .text('Include both uppercase and lowercase letters.');
     }
     if (!RegExp(r'\d').hasMatch(value)) {
-      return 'Include at least one number.';
+      return AppStrings.of(context).text('Include at least one number.');
     }
     return null;
   }
@@ -970,9 +979,11 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
                 obscureText: !_showPassword,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'New password',
+                  labelText: AppStrings.of(context).text('New password'),
                   suffixIcon: IconButton(
-                    tooltip: _showPassword ? 'Hide password' : 'Show password',
+                    tooltip: AppStrings.of(
+                      context,
+                    ).text(_showPassword ? 'Hide password' : 'Show password'),
                     onPressed: () =>
                         setState(() => _showPassword = !_showPassword),
                     icon: Icon(
@@ -989,11 +1000,12 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: 'Confirm new password',
+                  labelText: AppStrings.of(context)
+                      .text('Confirm new password'),
                   suffixIcon: IconButton(
-                    tooltip: _showConfirmation
-                        ? 'Hide password'
-                        : 'Show password',
+                    tooltip: AppStrings.of(context).text(
+                      _showConfirmation ? 'Hide password' : 'Show password',
+                    ),
                     onPressed: () =>
                         setState(() => _showConfirmation = !_showConfirmation),
                     icon: Icon(
@@ -1004,7 +1016,7 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
                   ),
                 ),
                 validator: (value) => value != _password.text
-                    ? 'The passwords do not match.'
+                    ? AppStrings.of(context).text('The passwords do not match.')
                     : null,
               ),
               if (_error != null) ...[
@@ -1026,7 +1038,7 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
             widget.resetFlow.clear();
             context.go(AppRoutes.login);
           },
-          child: const Text('Cancel and return to sign in'),
+          child: const LocalizedText('Cancel and return to sign in'),
         ),
       ],
     );
@@ -1102,6 +1114,10 @@ class _AuthPageFrame extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: LocaleSelector(),
+                        ),
                         Center(
                           child: Container(
                             decoration: BoxDecoration(
@@ -1120,13 +1136,14 @@ class _AuthPageFrame extends StatelessWidget {
                                 Icons.account_balance_rounded,
                                 size: 64,
                                 color: Theme.of(context).colorScheme.primary,
-                                semanticLabel: 'Institution account',
+                                semanticLabel: AppStrings.of(context)
+                                    .text('Institution account'),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        Text(
+                        LocalizedText(
                           eyebrow,
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
@@ -1137,7 +1154,7 @@ class _AuthPageFrame extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        Text(
+                        LocalizedText(
                           title,
                           style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(
@@ -1150,7 +1167,7 @@ class _AuthPageFrame extends StatelessWidget {
                         Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 380),
-                            child: Text(
+                            child: LocalizedText(
                               subtitle,
                               style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(
@@ -1175,7 +1192,7 @@ class _AuthPageFrame extends StatelessWidget {
                               color: colors.onSurfaceVariant,
                             ),
                             const SizedBox(width: AppSpacing.xs),
-                            Text(
+                            LocalizedText(
                               '${InstitutionBrand.name} secure access',
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(color: colors.onSurfaceVariant),
@@ -1212,7 +1229,7 @@ class _InlineMessage extends StatelessWidget {
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppSpacing.radius),
       ),
-      child: Text(message, style: TextStyle(color: color)),
+      child: LocalizedText(message, style: TextStyle(color: color)),
     );
   }
 }

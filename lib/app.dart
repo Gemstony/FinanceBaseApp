@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'l10n/app_localizations.dart';
+
 import 'core/auth/auth_session.dart';
 import 'core/config/app_config.dart';
 import 'core/config/institution_brand.dart';
+import 'core/localization/app_strings.dart';
+import 'core/localization/locale_controller.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/secure_api_cache.dart';
 import 'core/storage/secure_token_storage.dart';
@@ -43,10 +47,12 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final DeviceAccountMediaPicker _mediaPicker;
   late final PasswordResetFlow _passwordResetFlow;
   late final GoRouter _router;
+  late final LocaleController _localeController;
 
   @override
   void initState() {
     super.initState();
+    _localeController = LocaleController();
     final tokenStorage = SecureTokenStorage();
     _apiCache = SecureApiCache();
     late final ApiClient apiClient;
@@ -106,19 +112,33 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   void dispose() {
     _router.dispose();
     _authSession.dispose();
+    _localeController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: InstitutionBrand.name,
-      debugShowCheckedModeBanner:
-          widget.config.environment == AppEnvironment.development,
-      theme: FinanceBaseTheme.light,
-      darkTheme: FinanceBaseTheme.dark,
-      themeMode: ThemeMode.system,
-      routerConfig: _router,
+    return ListenableBuilder(
+      listenable: _localeController,
+      builder: (context, _) => MaterialApp.router(
+        title: InstitutionBrand.name,
+        debugShowCheckedModeBanner:
+            widget.config.environment == AppEnvironment.development,
+        theme: FinanceBaseTheme.light,
+        darkTheme: FinanceBaseTheme.dark,
+        themeMode: ThemeMode.system,
+        locale: _localeController.locale,
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          const AppStringsDelegate(),
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: _router,
+        builder: (context, child) => LocaleScope(
+          controller: _localeController,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_session.dart';
@@ -273,7 +274,7 @@ abstract final class AppRouter {
                   if (serverSignOutFailed && messenger.mounted) {
                     messenger.showSnackBar(
                       const SnackBar(
-                        content: Text(
+                        content: LocalizedText(
                           'Signed out on this device. Reconnect to revoke your server session.',
                         ),
                       ),

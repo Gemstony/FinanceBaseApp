@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../theme/financebase_theme.dart';
 
@@ -16,7 +17,7 @@ class AppLoadingState extends StatelessWidget {
           const CircularProgressIndicator(),
           if (message != null) ...[
             const SizedBox(height: AppSpacing.md),
-            Text(message!, textAlign: TextAlign.center),
+            LocalizedText(message!, textAlign: TextAlign.center),
           ],
         ],
       ),

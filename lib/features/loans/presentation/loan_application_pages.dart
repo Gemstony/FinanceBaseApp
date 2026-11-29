@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -115,14 +116,14 @@ class _LoanApplicationsPageState extends State<LoanApplicationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Loan applications')),
+      appBar: AppBar(title: const LocalizedText('Loan applications')),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text(
+            LocalizedText(
               'Your applications',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
@@ -155,11 +156,11 @@ class _LoanApplicationsPageState extends State<LoanApplicationsPage> {
                           dimension: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Load more applications'),
+                      : const LocalizedText('Load more applications'),
                 ),
             ],
             const SizedBox(height: AppSpacing.xl),
-            Text(
+            LocalizedText(
               'Available products',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
@@ -209,7 +210,10 @@ class _ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(product.name, style: Theme.of(context).textTheme.titleLarge),
+            LocalizedText(
+              product.name,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.sm),
             _DetailLine(
               label: 'Interest rate',
@@ -229,7 +233,7 @@ class _ProductCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onApply,
               icon: const Icon(Icons.arrow_forward),
-              label: const Text('View and apply'),
+              label: const LocalizedText('View and apply'),
             ),
           ],
         ),
@@ -248,15 +252,15 @@ class _ApplicationCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListTile(
-        title: Text(application.applicationNumber),
-        subtitle: Text(
+        title: LocalizedText(application.applicationNumber),
+        subtitle: LocalizedText(
           '${application.productName} · ${_date(application.createdAt ?? application.applicationDate)}',
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(_label(application.status)),
+            LocalizedText(_label(application.status)),
             const Icon(Icons.chevron_right, size: 18),
           ],
         ),
@@ -540,7 +544,7 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
     final product = _product;
     final submitted = _submittedApplication;
     return Scaffold(
-      appBar: AppBar(title: const Text('Loan application')),
+      appBar: AppBar(title: const LocalizedText('Loan application')),
       body: _loadingProduct
           ? const AppLoadingState(message: 'Loading loan product...')
           : product == null
@@ -555,7 +559,7 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
-                  Text(
+                  LocalizedText(
                     product.name,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
@@ -577,12 +581,12 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
                         onPressed: _submissionUncertain
                             ? null
                             : () => setState(() => _step--),
-                        child: const Text('Back'),
+                        child: const LocalizedText('Back'),
                       ),
                     const SizedBox(height: AppSpacing.sm),
                     FilledButton(
                       onPressed: _uploadingDocument ? null : _continue,
-                      child: Text(
+                      child: LocalizedText(
                         _step == 2 ? 'Review application' : 'Continue',
                       ),
                     ),
@@ -590,7 +594,7 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
                     if (_submissionUncertain)
                       const Padding(
                         padding: EdgeInsets.only(bottom: AppSpacing.md),
-                        child: Text(
+                        child: LocalizedText(
                           'Editing is paused because the server may have received this application. Retry with the same request or check your application list.',
                         ),
                       ),
@@ -601,7 +605,7 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(
+                          : LocalizedText(
                               _submissionUncertain
                                   ? 'Retry submission'
                                   : 'Submit application',
@@ -618,24 +622,28 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('1. Loan request', style: Theme.of(context).textTheme.titleMedium),
+        LocalizedText(
+          '1. Loan request',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.md),
         TextFormField(
           controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'Requested amount',
+            labelText: AppStrings.of(context).text('Requested amount'),
             helperText:
                 'Allowed range: ${_money(product.minimumAmount)}–${_money(product.maximumAmount)}',
           ),
           validator: (value) {
             final amount = double.tryParse(value?.trim() ?? '');
             if (amount == null || !amount.isFinite || amount <= 0) {
-              return 'Enter a valid amount.';
+              return AppStrings.of(context).text('Enter a valid amount.');
             }
             if (amount < product.minimumAmount ||
                 amount > product.maximumAmount) {
-              return 'Enter an amount within this product range.';
+              return AppStrings.of(context)
+                  .text('Enter an amount within this product range.');
             }
             return null;
           },
@@ -645,15 +653,19 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
           controller: _termController,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            labelText: 'Term (${_label(product.termUnit)})',
+            labelText:
+                '${AppStrings.of(context).text('Term')} (${_label(product.termUnit)})',
             helperText:
                 'Allowed range: ${product.minimumTerm}–${product.maximumTerm}',
           ),
           validator: (value) {
             final term = int.tryParse(value?.trim() ?? '');
-            if (term == null || term < 1) return 'Enter a valid term.';
+            if (term == null || term < 1) {
+              return AppStrings.of(context).text('Enter a valid term.');
+            }
             if (term < product.minimumTerm || term > product.maximumTerm) {
-              return 'Enter a term within this product range.';
+              return AppStrings.of(context)
+                  .text('Enter a term within this product range.');
             }
             return null;
           },
@@ -663,8 +675,8 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
           controller: _purposeController,
           maxLength: 1000,
           maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: 'Purpose (optional)',
+          decoration: InputDecoration(
+            labelText: AppStrings.of(context).text('Purpose (optional)'),
             alignLabelWithHint: true,
           ),
         ),
@@ -677,27 +689,33 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LocalizedText(
           '2. Monthly declarations',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.md),
-        const Text(
+        const LocalizedText(
           'Enter your monthly income and expenses. Your institution validates these figures when you submit.',
         ),
         const SizedBox(height: AppSpacing.md),
         TextFormField(
           controller: _incomeController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Monthly income'),
-          validator: (value) => _validateNonNegative(value, 'income'),
+          decoration: InputDecoration(
+            labelText: AppStrings.of(context).text('Monthly income'),
+          ),
+          validator: (value) =>
+              _validateNonNegative(value, 'income', AppStrings.of(context)),
         ),
         const SizedBox(height: AppSpacing.md),
         TextFormField(
           controller: _expensesController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Monthly expenses'),
-          validator: (value) => _validateNonNegative(value, 'expenses'),
+          decoration: InputDecoration(
+            labelText: AppStrings.of(context).text('Monthly expenses'),
+          ),
+          validator: (value) =>
+              _validateNonNegative(value, 'expenses', AppStrings.of(context)),
         ),
       ],
     );
@@ -707,15 +725,18 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('3. Documents', style: Theme.of(context).textTheme.titleMedium),
+        LocalizedText(
+          '3. Documents',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.md),
         const Card(
           child: ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text(
+            title: LocalizedText(
               'No application-specific document requirements are configured.',
             ),
-            subtitle: Text(
+            subtitle: LocalizedText(
               'Uploads here are saved to your KYC documents and are not linked to this loan application.',
             ),
           ),
@@ -723,37 +744,40 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
         const SizedBox(height: AppSpacing.md),
         DropdownButtonFormField<String>(
           initialValue: _documentType,
-          decoration: const InputDecoration(labelText: 'Document type'),
+          decoration: InputDecoration(
+            labelText: AppStrings.of(context).text('Document type'),
+          ),
           items: [
             for (final type in customerDocumentTypes)
-              DropdownMenuItem(value: type, child: Text(type)),
+              DropdownMenuItem(value: type, child: LocalizedText(type)),
           ],
           onChanged: (value) => setState(() => _documentType = value),
-          validator: (value) =>
-              value == null ? 'Choose a document type.' : null,
+          validator: (value) => value == null
+              ? AppStrings.of(context).text('Choose a document type.')
+              : null,
         ),
         const SizedBox(height: AppSpacing.sm),
-        const Text(
+        const LocalizedText(
           'Upload an official identity, education or government document.',
         ),
         OutlinedButton.icon(
           onPressed: _uploadingDocument ? null : _pickDocument,
           icon: const Icon(Icons.attach_file),
-          label: Text(
+          label: LocalizedText(
             _pickedDocument == null
                 ? 'Choose a KYC document'
                 : _pickedDocument!.name,
           ),
         ),
         if (_pickedDocument != null)
-          Text(
+          LocalizedText(
             '${(_pickedDocument!.sizeInBytes / 1024).ceil()} KB · PDF, JPG, PNG, DOC or DOCX · 5 MB max',
           ),
         if (_uploadingDocument) ...[
           const SizedBox(height: AppSpacing.sm),
           LinearProgressIndicator(value: _uploadProgress),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          LocalizedText(
             _uploadProgress == null
                 ? 'Uploading document...'
                 : 'Uploading ${(_uploadProgress! * 100).round()}%',
@@ -763,14 +787,14 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
         OutlinedButton.icon(
           onPressed: _uploadingDocument ? null : _uploadDocument,
           icon: const Icon(Icons.cloud_upload_outlined),
-          label: const Text('Upload to KYC documents'),
+          label: const LocalizedText('Upload to KYC documents'),
         ),
         for (final document in _uploadedDocuments)
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.check_circle_outline),
-            title: Text(document.originalFilename),
-            subtitle: Text(
+            title: LocalizedText(document.originalFilename),
+            subtitle: LocalizedText(
               '${document.documentType} · ${_label(document.verificationStatus)}',
             ),
           ),
@@ -783,7 +807,10 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('4. Review', style: Theme.of(context).textTheme.titleMedium),
+        LocalizedText(
+          '4. Review',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.md),
         _ReviewCard(
           title: 'Loan request',
@@ -834,8 +861,8 @@ class _LoanApplicationWizardPageState extends State<LoanApplicationWizardPage> {
         const Card(
           child: ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('Submitting is not approval.'),
-            subtitle: Text(
+            title: LocalizedText('Submitting is not approval.'),
+            subtitle: LocalizedText(
               'Your application is sent to ${InstitutionBrand.name} for staff review. Submission is not approval.',
             ),
           ),
@@ -934,7 +961,7 @@ class _LoanApplicationDetailPageState extends State<LoanApplicationDetailPage> {
   Widget build(BuildContext context) {
     final application = _application;
     return Scaffold(
-      appBar: AppBar(title: const Text('Application details')),
+      appBar: AppBar(title: const LocalizedText('Application details')),
       body: _loading && application == null
           ? const AppLoadingState(message: 'Loading application...')
           : application == null
@@ -955,18 +982,18 @@ class _LoanApplicationDetailPageState extends State<LoanApplicationDetailPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             application.applicationNumber,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const SizedBox(height: AppSpacing.sm),
-                          Text(application.productName),
+                          LocalizedText(application.productName),
                           const SizedBox(height: AppSpacing.md),
-                          Text(
+                          LocalizedText(
                             'Current application status',
                             style: Theme.of(context).textTheme.labelLarge,
                           ),
-                          Text(
+                          LocalizedText(
                             _label(application.status),
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
@@ -1015,7 +1042,7 @@ class _LoanApplicationDetailPageState extends State<LoanApplicationDetailPage> {
                       child: OutlinedButton.icon(
                         onPressed: _loading ? null : _cancel,
                         icon: const Icon(Icons.cancel_outlined),
-                        label: const Text('Cancel draft'),
+                        label: const LocalizedText('Cancel draft'),
                       ),
                     ),
                 ],
@@ -1040,13 +1067,13 @@ class _SubmissionConfirmation extends StatelessWidget {
           children: [
             const Icon(Icons.check_circle_outline, size: 56),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            LocalizedText(
               'Application received',
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
+            LocalizedText(
               '${application.applicationNumber} was received by ${InstitutionBrand.name}. Current status: ${_label(application.status)}. Submission is not approval.',
               textAlign: TextAlign.center,
             ),
@@ -1055,7 +1082,7 @@ class _SubmissionConfirmation extends StatelessWidget {
               onPressed: () => context.go(
                 AppRoutes.loanApplicationDetailPath(application.id),
               ),
-              child: const Text('View application status'),
+              child: const LocalizedText('View application status'),
             ),
           ],
         ),
@@ -1078,7 +1105,7 @@ class _StepIndicator extends StatelessWidget {
       children: [
         LinearProgressIndicator(value: (step + 1) / labels.length),
         const SizedBox(height: AppSpacing.xs),
-        Text('Step ${step + 1} of ${labels.length}: ${labels[step]}'),
+        LocalizedText('Step ${step + 1} of ${labels.length}: ${labels[step]}'),
       ],
     );
   }
@@ -1103,13 +1130,16 @@ class _ReviewCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     title,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 if (onEdit != null)
-                  TextButton(onPressed: onEdit, child: const Text('Edit')),
+                  TextButton(
+                    onPressed: onEdit,
+                    child: const LocalizedText('Edit'),
+                  ),
               ],
             ),
             for (final row in rows)
@@ -1142,7 +1172,7 @@ class _DetailLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
+            child: LocalizedText(
               label,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1150,7 +1180,7 @@ class _DetailLine extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          Flexible(child: Text(value, textAlign: TextAlign.end)),
+          Flexible(child: LocalizedText(value, textAlign: TextAlign.end)),
         ],
       ),
     );
@@ -1167,7 +1197,7 @@ class _InlineError extends StatelessWidget {
     color: Theme.of(context).colorScheme.errorContainer,
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Text(
+      child: LocalizedText(
         message,
         style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
       ),
@@ -1175,13 +1205,21 @@ class _InlineError extends StatelessWidget {
   );
 }
 
-String? _validateNonNegative(String? value, String label) {
+String? _validateNonNegative(String? value, String label, AppStrings strings) {
   final amount = double.tryParse(value?.trim() ?? '');
   if (amount == null || !amount.isFinite || amount < 0) {
-    return 'Enter valid monthly $label (zero or more).';
+    return strings.text(
+      label == 'income'
+          ? 'Enter valid monthly income (zero or more).'
+          : 'Enter valid monthly expenses (zero or more).',
+    );
   }
   if (amount > 9999999999999.99) {
-    return 'Monthly $label is above the allowed limit.';
+    return strings.text(
+      label == 'income'
+          ? 'Monthly income is above the allowed limit.'
+          : 'Monthly expenses are above the allowed limit.',
+    );
   }
   return null;
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -94,7 +95,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
   Widget build(BuildContext context) {
     final loan = _loan;
     return Scaffold(
-      appBar: AppBar(title: const Text('Loan details')),
+      appBar: AppBar(title: const LocalizedText('Loan details')),
       body: _isLoading && loan == null
           ? const AppLoadingState(message: 'Loading loan details...')
           : loan == null
@@ -196,7 +197,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                       children: [
                         ListTile(
                           leading: const Icon(Icons.calendar_month_outlined),
-                          title: const Text('Repayment schedule'),
+                          title: const LocalizedText('Repayment schedule'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(
                             AppRoutes.loanSchedulePath(widget.loanId),
@@ -205,7 +206,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                         const Divider(height: 1),
                         ListTile(
                           leading: const Icon(Icons.receipt_long_outlined),
-                          title: const Text('Repayment history'),
+                          title: const LocalizedText('Repayment history'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(
                             AppRoutes.loanRepaymentsPath(widget.loanId),
@@ -215,7 +216,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                           const Divider(height: 1),
                           ListTile(
                             leading: const Icon(Icons.payments_outlined),
-                            title: const Text('Make a payment'),
+                            title: const LocalizedText('Make a payment'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => context.push(
                               AppRoutes.paymentInformationPath(widget.loanId),
@@ -378,7 +379,7 @@ class _PagedLoanRecordsPageState<T> extends State<PagedLoanRecordsPage<T>> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: LocalizedText(widget.title)),
       body: _isLoading && _items.isEmpty
           ? const AppLoadingState(message: 'Loading...')
           : _error != null && _items.isEmpty
@@ -418,7 +419,7 @@ class _PagedLoanRecordsPageState<T> extends State<PagedLoanRecordsPage<T>> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.expand_more),
-                      label: Text(
+                      label: LocalizedText(
                         _isLoadingMore ? 'Loading more...' : 'Load more',
                       ),
                     ),
@@ -446,7 +447,7 @@ class _LoanSummaryCard extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(AppSpacing.md),
-        title: Text(
+        title: LocalizedText(
           loan.loanNumber,
           style: Theme.of(context).textTheme.titleMedium,
         ),
@@ -457,9 +458,9 @@ class _LoanSummaryCard extends StatelessWidget {
             children: [
               _StatusChip(status: loan.status),
               const SizedBox(height: AppSpacing.sm),
-              Text('Principal  ${_money(loan.principalAmount)}'),
-              Text('Term  ${loan.term} ${_label(loan.termUnit)}'),
-              Text(
+              LocalizedText('Principal  ${_money(loan.principalAmount)}'),
+              LocalizedText('Term  ${loan.term} ${_label(loan.termUnit)}'),
+              LocalizedText(
                 'Repayment  ${_label(loan.repaymentFrequency)}'
                 ' · ${_formatDate(loan.disbursementDate)}',
               ),
@@ -473,11 +474,11 @@ class _LoanSummaryCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                LocalizedText(
                   _money(loan.outstandingBalance),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const Text('Outstanding'),
+                const LocalizedText('Outstanding'),
               ],
             ),
             if (showChevron) ...[
@@ -568,7 +569,7 @@ class _InfoCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     title,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
@@ -599,7 +600,7 @@ class _InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
+            child: LocalizedText(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -607,7 +608,7 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          Flexible(child: Text(value, textAlign: TextAlign.end)),
+          Flexible(child: LocalizedText(value, textAlign: TextAlign.end)),
         ],
       ),
     );
@@ -635,7 +636,7 @@ class _StatusChip extends StatelessWidget {
         : colors.primary;
     return Chip(
       visualDensity: VisualDensity.compact,
-      label: Text(_label(status)),
+      label: LocalizedText(_label(status)),
       labelStyle: TextStyle(color: color),
       side: BorderSide(color: color.withValues(alpha: 0.35)),
       backgroundColor: color.withValues(alpha: 0.08),
@@ -658,7 +659,7 @@ class _InlineRefreshError extends StatelessWidget {
           Icons.cloud_off_outlined,
           color: Theme.of(context).colorScheme.onErrorContainer,
         ),
-        title: Text(
+        title: LocalizedText(
           message,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onErrorContainer,
@@ -667,7 +668,7 @@ class _InlineRefreshError extends StatelessWidget {
         trailing: onRetry == null
             ? null
             : IconButton(
-                tooltip: 'Retry',
+                tooltip: AppStrings.of(context).text('Retry'),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
               ),

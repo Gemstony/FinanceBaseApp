@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 
 import '../../../core/config/institution_brand.dart';
 import '../../../core/theme/financebase_theme.dart';
@@ -66,11 +67,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(InstitutionBrand.name),
+        title: LocalizedText(InstitutionBrand.name),
         actions: [
           if (widget.onSignOut != null)
             IconButton(
-              tooltip: 'Sign out',
+              tooltip: AppStrings.of(context).text('Sign out'),
               onPressed: widget.onSignOut,
               icon: const Icon(Icons.logout),
             ),
@@ -125,12 +126,12 @@ class _HomePageState extends State<HomePage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          Text(
+          LocalizedText(
             'Your financial snapshot',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          LocalizedText(
             'A clear view of the accounts and activity you manage here.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -184,7 +185,10 @@ class _HomePageState extends State<HomePage> {
           _NextDueCard(due: snapshot.nextDue),
           const SizedBox(height: AppSpacing.md),
           const SizedBox(height: AppSpacing.md),
-          Text('Quick actions', style: Theme.of(context).textTheme.titleLarge),
+          LocalizedText(
+            'Quick actions',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.sm),
           GridView.count(
             crossAxisCount: 2,
@@ -248,9 +252,12 @@ class _MetricCard extends StatelessWidget {
           children: [
             Icon(icon, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: AppSpacing.sm),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            LocalizedText(label, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: AppSpacing.xs),
-            Text(value, style: Theme.of(context).textTheme.titleMedium),
+            LocalizedText(
+              value,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ],
         ),
       ),
@@ -283,7 +290,7 @@ class _QuickAction extends StatelessWidget {
               Icon(icon, color: colors.primary),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
-                child: Text(
+                child: LocalizedText(
                   label,
                   style: Theme.of(context).textTheme.titleSmall,
                   overflow: TextOverflow.ellipsis,
@@ -316,12 +323,12 @@ class _NextDueCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     'Next repayment due',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
+                  LocalizedText(
                     nextDue == null
                         ? 'No upcoming due date available'
                         : '${nextDue.loanNumber} · ${_date(nextDue.dueDate)}',
@@ -333,8 +340,8 @@ class _NextDueCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(_money(nextDue.amount)),
-                  Text(_label(nextDue.status)),
+                  LocalizedText(_money(nextDue.amount)),
+                  LocalizedText(_label(nextDue.status)),
                 ],
               ),
           ],
@@ -360,7 +367,7 @@ class _DashboardNotice extends StatelessWidget {
           icon,
           color: Theme.of(context).colorScheme.onSecondaryContainer,
         ),
-        title: Text(
+        title: LocalizedText(
           message,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSecondaryContainer,

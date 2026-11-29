@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:financebaseapp/core/localization/app_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -85,8 +86,9 @@ class _CustomerDocumentsPageState extends State<CustomerDocumentsPage> {
     if (uploaded == true && mounted) {
       await _load(reset: true);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Document uploaded.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: LocalizedText('Document uploaded.')),
+        );
       }
     }
   }
@@ -94,11 +96,11 @@ class _CustomerDocumentsPageState extends State<CustomerDocumentsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('KYC documents')),
+      appBar: AppBar(title: const LocalizedText('KYC documents')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openUpload,
         icon: const Icon(Icons.upload_file_outlined),
-        label: const Text('Upload document'),
+        label: const LocalizedText('Upload document'),
       ),
       body: _isLoading && _documents.isEmpty
           ? const AppLoadingState(message: 'Loading your documents...')
@@ -134,7 +136,7 @@ class _CustomerDocumentsPageState extends State<CustomerDocumentsPage> {
                   if (_error != null && _documents.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
-                      child: Text(
+                      child: LocalizedText(
                         _error!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -156,7 +158,7 @@ class _CustomerDocumentsPageState extends State<CustomerDocumentsPage> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Load more'),
+                            : const LocalizedText('Load more'),
                       ),
                     ),
                 ],
@@ -255,7 +257,7 @@ class _CustomerDocumentUploadPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Upload KYC document')),
+      appBar: AppBar(title: const LocalizedText('Upload KYC document')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
@@ -267,34 +269,39 @@ class _CustomerDocumentUploadPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Add a document',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    const Text(
+                    const LocalizedText(
                       'Accepted: PDF, JPG, PNG, DOC, or DOCX. Maximum size: 5 MB.',
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     DropdownButtonFormField<String>(
                       initialValue: _documentType,
-                      decoration: const InputDecoration(
-                        labelText: 'Document type',
+                      decoration: InputDecoration(
+                        labelText: AppStrings.of(context).text('Document type'),
                       ),
                       items: [
                         for (final type in customerDocumentTypes)
-                          DropdownMenuItem(value: type, child: Text(type)),
+                          DropdownMenuItem(
+                            value: type,
+                            child: LocalizedText(type),
+                          ),
                       ],
                       onChanged: (value) =>
                           setState(() => _documentType = value),
-                      validator: (value) =>
-                          value == null ? 'Choose a document type.' : null,
+                      validator: (value) => value == null
+                          ? AppStrings.of(context)
+                                .text('Choose a document type.')
+                          : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     OutlinedButton.icon(
                       onPressed: _isUploading ? null : _pickFile,
                       icon: const Icon(Icons.attach_file),
-                      label: Text(
+                      label: LocalizedText(
                         _file == null ? 'Choose file' : 'Choose another file',
                       ),
                     ),
@@ -303,13 +310,15 @@ class _CustomerDocumentUploadPageState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.description_outlined),
-                        title: Text(_file!.name),
-                        subtitle: Text(_formatBytes(_file!.sizeInBytes)),
+                        title: LocalizedText(_file!.name),
+                        subtitle: LocalizedText(
+                          _formatBytes(_file!.sizeInBytes),
+                        ),
                       ),
                     ],
                     if (_error != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      Text(
+                      LocalizedText(
                         _error!,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
@@ -325,7 +334,7 @@ class _CustomerDocumentUploadPageState
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.cloud_upload_outlined),
-                      label: Text(
+                      label: LocalizedText(
                         _isUploading ? 'Uploading...' : 'Upload document',
                       ),
                     ),
@@ -350,8 +359,8 @@ class _DocumentTile extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
-        title: Text(document.documentType),
-        subtitle: Text(
+        title: LocalizedText(document.documentType),
+        subtitle: LocalizedText(
           '${document.originalFilename}\n${_formatDate(document.createdAt)}',
         ),
         isThreeLine: true,
@@ -378,7 +387,7 @@ class _StatusChip extends StatelessWidget {
         ? 'Unknown'
         : '${status[0].toUpperCase()}${status.substring(1)}';
     return Chip(
-      label: Text(label),
+      label: LocalizedText(label),
       side: BorderSide(color: color.withValues(alpha: 0.35)),
       backgroundColor: color.withValues(alpha: 0.10),
       labelStyle: TextStyle(color: color),
