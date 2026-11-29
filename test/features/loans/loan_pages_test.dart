@@ -218,6 +218,7 @@ LoanRepaymentItem _repayment({
   String number = 'PAY-2026-000001',
   String loanNumber = 'LN-100',
 }) => LoanRepaymentItem(
+  id: 1,
   paymentNumber: number,
   loanNumber: loanNumber,
   purpose: 'general',

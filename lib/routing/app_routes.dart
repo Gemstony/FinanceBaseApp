@@ -18,6 +18,8 @@ import '../features/loans/data/loan_api.dart';
 import '../features/loans/data/loan_application_api.dart';
 import '../features/loans/presentation/loan_pages.dart';
 import '../features/loans/presentation/loan_application_pages.dart';
+import '../features/payments/data/customer_payment_api.dart';
+import '../features/payments/presentation/payment_information_page.dart';
 import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
@@ -46,6 +48,7 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
   static const loans = '/loans';
   static const loanDetail = '/loans/:loanId';
+  static const paymentInformation = '/loans/:loanId/payment';
   static const loanApplications = '/loan-applications';
   static const loanApplicationNew = '/loan-applications/new/:productId';
   static const loanApplicationDetail = '/loan-applications/:applicationId';
@@ -57,6 +60,8 @@ abstract final class AppRoutes {
   static const loading = '/loading';
 
   static String loanDetailPath(int loanId) => '/loans/$loanId';
+
+  static String paymentInformationPath(int loanId) => '/loans/$loanId/payment';
 
   static String loanApplicationNewPath(int productId) =>
       '/loan-applications/new/$productId';
@@ -80,6 +85,7 @@ abstract final class AppRouter {
     LoanApi? loanApi,
     LoanApplicationApi? loanApplicationApi,
     SavingsApi? savingsApi,
+    CustomerPaymentApi? paymentApi,
     CustomerNotificationsApi? notificationsApi,
     DashboardApi? dashboardApi,
     Future<void> Function()? clearCustomerCache,
@@ -337,6 +343,7 @@ abstract final class AppRouter {
                 path: AppRoutes.loanDetail,
                 builder: (context, state) => LoanDetailPage(
                   loanApi: loanApi,
+                  paymentApi: paymentApi,
                   loanId:
                       int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
                 ),
@@ -353,6 +360,7 @@ abstract final class AppRouter {
                 path: AppRoutes.loanRepayments,
                 builder: (context, state) => LoanRepaymentsPage(
                   loanApi: loanApi,
+                  paymentApi: paymentApi,
                   loanId:
                       int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
                 ),
@@ -360,9 +368,18 @@ abstract final class AppRouter {
               GoRoute(
                 path: AppRoutes.repayments,
                 builder: (context, state) =>
-                    AllRepaymentsPage(loanApi: loanApi),
+                    AllRepaymentsPage(loanApi: loanApi, paymentApi: paymentApi),
               ),
             ],
+            if (loanApi != null && paymentApi != null)
+              GoRoute(
+                path: AppRoutes.paymentInformation,
+                builder: (context, state) => PaymentInformationPage(
+                  paymentApi: paymentApi,
+                  loanId:
+                      int.tryParse(state.pathParameters['loanId'] ?? '') ?? -1,
+                ),
+              ),
             if (loanApplicationApi != null) ...[
               GoRoute(
                 path: AppRoutes.loanApplications,

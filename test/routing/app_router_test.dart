@@ -12,6 +12,8 @@ import 'package:financebaseapp/routing/app_routes.dart';
 import '../helpers/fake_auth_api.dart';
 import '../helpers/fake_customer_account_api.dart';
 import '../helpers/fake_customer_notifications_api.dart';
+import '../helpers/fake_customer_payment_api.dart';
+import '../helpers/fake_loan_api.dart';
 
 void main() {
   test('saving and signing out updates the in-memory auth state', () async {
@@ -202,6 +204,36 @@ void main() {
 
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('You are all caught up'), findsOneWidget);
+  });
+
+  testWidgets('payment instructions are reachable for an authenticated loan', (
+    tester,
+  ) async {
+    final session = AuthSession(
+      tokenStorage: _MemoryTokenStorage(token: 'valid-token'),
+    );
+    await session.restoration;
+    final paymentApi = FakeCustomerPaymentApi();
+    final router = AppRouter.create(
+      authSession: session,
+      authApi: FakeAuthApi(),
+      accountApi: FakeCustomerAccountApi(),
+      loanApi: FakeLoanApi(),
+      paymentApi: paymentApi,
+      mediaPicker: FakeAccountMediaPicker(),
+      passwordResetFlow: PasswordResetFlow(),
+    );
+    addTearDown(router.dispose);
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.paymentInformationPath(8));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pay your loan'), findsOneWidget);
+    expect(find.byKey(const Key('payment-control-number')), findsOneWidget);
+    expect(paymentApi.requests, contains('instructions:8'));
   });
 
   testWidgets('signing out removes the token and returns to the public route', (

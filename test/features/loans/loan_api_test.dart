@@ -39,6 +39,7 @@ void main() {
                 ? {
                     'items': [
                       {
+                        'id': 12,
                         'payment_number': 'PAY-2026-000012',
                         'loan_number': 'LN-100',
                         'purpose': 'general',
@@ -114,6 +115,7 @@ void main() {
       expect(schedule.items.single.status, 'partial');
       expect(schedule.items.single.balance, 92);
       expect(loanRepayments.items.single.reference, 'RCPT-12');
+      expect(loanRepayments.items.single.id, 12);
       expect(repayments.items.single.loanNumber, 'LN-100');
       expect(requests.map((request) => request.uri.path), [
         '/api/v1/loans',

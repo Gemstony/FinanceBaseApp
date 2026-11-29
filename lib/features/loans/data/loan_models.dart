@@ -132,6 +132,7 @@ class RepaymentScheduleItem {
 
 class LoanRepaymentItem {
   const LoanRepaymentItem({
+    required this.id,
     required this.paymentNumber,
     required this.purpose,
     required this.purposeLabel,
@@ -146,6 +147,7 @@ class LoanRepaymentItem {
     this.reference,
   });
 
+  final int id;
   final String paymentNumber;
   final String? loanNumber;
   final String purpose;
@@ -161,6 +163,7 @@ class LoanRepaymentItem {
 
   factory LoanRepaymentItem.fromJson(Map<String, dynamic> json) {
     return LoanRepaymentItem(
+      id: _intValue(json['id']),
       paymentNumber: _stringValue(json['payment_number']),
       loanNumber: _optionalString(json['loan_number']),
       purpose: _stringValue(json['purpose']),

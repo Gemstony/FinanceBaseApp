@@ -6,6 +6,8 @@ import '../../../core/theme/financebase_theme.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_error_state.dart';
 import '../../../core/widgets/app_loading_state.dart';
+import '../../payments/data/customer_payment_api.dart';
+import '../../payments/presentation/payment_document_actions.dart';
 import '../../../routing/app_routes.dart';
 import '../../profile/data/paginated_result.dart';
 import '../data/loan_api.dart';
@@ -36,11 +38,13 @@ class LoanDetailPage extends StatefulWidget {
   const LoanDetailPage({
     required this.loanApi,
     required this.loanId,
+    this.paymentApi,
     super.key,
   });
 
   final LoanApi loanApi;
   final int loanId;
+  final CustomerPaymentApi? paymentApi;
 
   @override
   State<LoanDetailPage> createState() => _LoanDetailPageState();
@@ -207,6 +211,17 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                             AppRoutes.loanRepaymentsPath(widget.loanId),
                           ),
                         ),
+                        if (widget.paymentApi != null) ...[
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: const Icon(Icons.payments_outlined),
+                            title: const Text('Make a payment'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.push(
+                              AppRoutes.paymentInformationPath(widget.loanId),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -243,11 +258,13 @@ class LoanRepaymentsPage extends StatelessWidget {
   const LoanRepaymentsPage({
     required this.loanApi,
     required this.loanId,
+    this.paymentApi,
     super.key,
   });
 
   final LoanApi loanApi;
   final int loanId;
+  final CustomerPaymentApi? paymentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -256,15 +273,17 @@ class LoanRepaymentsPage extends StatelessWidget {
       emptyTitle: 'No repayments yet',
       emptyMessage: 'Posted repayments for this loan will appear here.',
       loadPage: (page) => loanApi.getLoanRepayments(loanId: loanId, page: page),
-      itemBuilder: (context, item) => _RepaymentCard(item: item),
+      itemBuilder: (context, item) =>
+          _RepaymentCard(item: item, paymentApi: paymentApi),
     );
   }
 }
 
 class AllRepaymentsPage extends StatelessWidget {
-  const AllRepaymentsPage({required this.loanApi, super.key});
+  const AllRepaymentsPage({required this.loanApi, this.paymentApi, super.key});
 
   final LoanApi loanApi;
+  final CustomerPaymentApi? paymentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +292,8 @@ class AllRepaymentsPage extends StatelessWidget {
       emptyTitle: 'No repayments yet',
       emptyMessage: 'Posted repayments across your loans will appear here.',
       loadPage: (page) => loanApi.getRepayments(page: page),
-      itemBuilder: (context, item) => _RepaymentCard(item: item),
+      itemBuilder: (context, item) =>
+          _RepaymentCard(item: item, paymentApi: paymentApi),
     );
   }
 }
@@ -493,23 +513,38 @@ class _ScheduleCard extends StatelessWidget {
 }
 
 class _RepaymentCard extends StatelessWidget {
-  const _RepaymentCard({required this.item});
+  const _RepaymentCard({required this.item, this.paymentApi});
 
   final LoanRepaymentItem item;
+  final CustomerPaymentApi? paymentApi;
 
   @override
   Widget build(BuildContext context) {
-    return _InfoCard(
-      title: item.paymentNumber,
-      trailing: _StatusChip(status: item.status),
-      rows: [
-        if (item.loanNumber != null)
-          _InfoRow(label: 'Loan', value: item.loanNumber!),
-        _InfoRow(label: 'Purpose', value: item.purposeLabel),
-        _InfoRow(label: 'Payment date', value: _formatDate(item.paymentDate)),
-        _InfoRow(label: 'Amount', value: _money(item.amount)),
-        if (item.reference != null)
-          _InfoRow(label: 'Reference', value: item.reference!),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _InfoCard(
+          title: item.paymentNumber,
+          trailing: _StatusChip(status: item.status),
+          rows: [
+            if (item.loanNumber != null)
+              _InfoRow(label: 'Loan', value: item.loanNumber!),
+            _InfoRow(label: 'Purpose', value: item.purposeLabel),
+            _InfoRow(
+              label: 'Payment date',
+              value: _formatDate(item.paymentDate),
+            ),
+            _InfoRow(label: 'Amount', value: _money(item.amount)),
+            if (item.reference != null)
+              _InfoRow(label: 'Reference', value: item.reference!),
+          ],
+        ),
+        if (paymentApi != null && item.status == 'posted')
+          PaymentDocumentAction(
+            title: 'Payment receipt',
+            label: 'View receipt',
+            loadDocument: () => paymentApi!.getReceipt(item.id),
+          ),
       ],
     );
   }
