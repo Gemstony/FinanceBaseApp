@@ -1065,6 +1065,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msg_Completed => 'Completed';
 
   @override
+  String get msg_Review_completed => 'Review completed';
+
+  @override
   String get msg_Paid => 'Paid';
 
   @override
@@ -1410,4 +1413,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msg_Dismiss => 'Dismiss';
+
+  @override
+  String get msg_Privacy_and_your_data => 'Privacy and your data';
+
+  @override
+  String get msg_Information_we_use => 'Information we use';
+
+  @override
+  String
+  get msg_FinanceBase_processes_information_you_provide_or_that_is_needed_to_serve_your_account_identity_and_contact_details_profile_and_KYC_documents_account_and_loan_records_savings_and_repayment_activity_support_conversations_notifications_and_limited_security_information_such_as_sign_in_history_and_device_or_network_details =>
+      'FinanceBase processes information you provide or that is needed to serve your account: identity and contact details, profile and KYC documents, account and loan records, savings and repayment activity, support conversations, notifications, and limited security information such as sign-in history and device or network details.';
+
+  @override
+  String get msg_Why_we_use_it => 'Why we use it';
+
+  @override
+  String
+  get msg_We_use_this_information_to_verify_identity_provide_and_secure_mobile_access_administer_accounts_and_financial_services_meet_regulatory_and_record_keeping_duties_prevent_fraud_respond_to_support_requests_and_maintain_the_reliability_of_the_app =>
+      'We use this information to verify identity, provide and secure mobile access, administer accounts and financial services, meet regulatory and record-keeping duties, prevent fraud, respond to support requests, and maintain the reliability of the app.';
+
+  @override
+  String get msg_Access_and_safeguards => 'Access and safeguards';
+
+  @override
+  String
+  get msg_Information_is_available_to_authorized_FinanceBase_personnel_who_need_it_for_their_work_and_to_service_providers_used_to_operate_the_service_Access_controls_secure_connections_and_protected_storage_are_used_where_supported_by_the_service_Do_not_send_passwords_one_time_codes_or_payment_credentials_in_support_messages =>
+      'Information is available to authorized FinanceBase personnel who need it for their work and to service providers used to operate the service. Access controls, secure connections and protected storage are used where supported by the service. Do not send passwords, one-time codes or payment credentials in support messages.';
+
+  @override
+  String get msg_Retention => 'Retention';
+
+  @override
+  String
+  get msg_Records_are_kept_only_as_needed_for_service_security_dispute_handling_and_applicable_financial_legal_or_regulatory_obligations_Financial_identity_fraud_prevention_and_audit_records_may_need_to_be_retained_even_when_an_account_is_no_longer_active =>
+      'Records are kept only as needed for service, security, dispute handling and applicable financial, legal or regulatory obligations. Financial, identity, fraud-prevention and audit records may need to be retained even when an account is no longer active.';
+
+  @override
+  String get msg_Your_choices => 'Your choices';
+
+  @override
+  String
+  get msg_You_can_review_permitted_profile_information_in_the_app_and_contact_support_about_your_information_You_may_submit_a_data_deletion_request_below_FinanceBase_will_review_what_can_be_deleted_or_de_identified_and_what_must_remain_under_applicable_retention_requirements_submitting_a_request_does_not_guarantee_that_every_record_can_be_erased =>
+      'You can review permitted profile information in the app and contact support about your information. You may submit a data deletion request below. FinanceBase will review what can be deleted or de-identified and what must remain under applicable retention requirements; submitting a request does not guarantee that every record can be erased.';
+
+  @override
+  String get msg_Data_deletion_request => 'Data deletion request';
+
+  @override
+  String
+  get msg_Request_that_FinanceBase_review_whether_eligible_personal_data_can_be_deleted_or_de_identified_Financial_and_other_legally_required_records_may_be_retained =>
+      'Request that FinanceBase review whether eligible personal data can be deleted or de-identified. Financial and other legally required records may be retained.';
+
+  @override
+  String get msg_Request_service_is_not_available_right_now =>
+      'Request service is not available right now.';
+
+  @override
+  String get msg_Request_status => 'Request status';
+
+  @override
+  String get msg_Request_data_deletion => 'Request data deletion';
+
+  @override
+  String
+  get msg_This_in_app_notice_describes_the_customer_app_data_practices_Contact_support_for_questions_about_a_specific_record_or_request =>
+      'This in-app notice describes the customer app data practices. Contact support for questions about a specific record or request.';
+
+  @override
+  String get msg_Request_your_data_deletion => 'Request your data deletion';
+
+  @override
+  String
+  get msg_Your_request_will_be_reviewed_by_FinanceBase_This_does_not_immediately_close_your_account_or_remove_records_that_must_be_retained_for_financial_legal_fraud_prevention_or_audit_purposes =>
+      'Your request will be reviewed by FinanceBase. This does not immediately close your account or remove records that must be retained for financial, legal, fraud-prevention or audit purposes.';
+
+  @override
+  String get msg_Submit_request => 'Submit request';
+
+  @override
+  String get msg_Your_request_was_submitted_for_review =>
+      'Your request was submitted for review.';
+
+  @override
+  String get msg_Unable_to_load_your_request_Please_try_again =>
+      'Unable to load your request. Please try again.';
+
+  @override
+  String get msg_Unable_to_submit_your_request_Please_try_again =>
+      'Unable to submit your request. Please try again.';
+
+  @override
+  String get msg_Pending_review => 'Pending review';
+
+  @override
+  String get msg_Some_records_must_be_retained =>
+      'Some records must be retained';
+
+  @override
+  String get msg_Request_not_approved => 'Request not approved';
+
+  @override
+  String get msg_Loading_your_request => 'Loading your request...';
+
+  @override
+  String get msg_Last_updated_December_1_2026 =>
+      'Last updated: December 1, 2026';
 }

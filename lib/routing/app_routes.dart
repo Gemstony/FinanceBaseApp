@@ -25,6 +25,8 @@ import '../features/profile/data/account_media_picker.dart';
 import '../features/profile/data/customer_account_api.dart';
 import '../features/profile/data/customer_profile.dart';
 import '../features/profile/presentation/profile_pages.dart';
+import '../features/privacy/data/data_deletion_request_api.dart';
+import '../features/privacy/presentation/privacy_policy_page.dart';
 import '../features/notifications/data/customer_notifications_api.dart';
 import '../features/notifications/presentation/notification_center_controller.dart';
 import '../features/notifications/presentation/notifications_page.dart';
@@ -48,6 +50,7 @@ abstract final class AppRoutes {
   static const documents = '/documents';
   static const documentUpload = '/documents/upload';
   static const loginHistory = '/profile/login-history';
+  static const privacyPolicy = '/profile/privacy';
   static const notifications = '/notifications';
   static const support = '/support';
   static const supportTicket = '/support/:ticketId';
@@ -99,6 +102,7 @@ abstract final class AppRouter {
     required AccountMediaPicker mediaPicker,
     required PasswordResetFlow passwordResetFlow,
     CustomerSupportApi? supportApi,
+    DataDeletionRequestApi? dataDeletionRequestApi,
   }) {
     return GoRouter(
       initialLocation: AppRoutes.home,
@@ -164,6 +168,7 @@ abstract final class AppRouter {
           AppRoutes.documents,
           AppRoutes.documentUpload,
           AppRoutes.loginHistory,
+          AppRoutes.privacyPolicy,
           AppRoutes.loans,
           AppRoutes.loanApplications,
           AppRoutes.repayments,
@@ -329,6 +334,11 @@ abstract final class AppRouter {
               path: AppRoutes.loginHistory,
               builder: (context, state) =>
                   LoginHistoryPage(accountApi: accountApi),
+            ),
+            GoRoute(
+              path: AppRoutes.privacyPolicy,
+              builder: (context, state) =>
+                  PrivacyPolicyPage(deletionRequestApi: dataDeletionRequestApi),
             ),
             GoRoute(
               path: AppRoutes.notifications,

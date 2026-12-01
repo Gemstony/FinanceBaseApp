@@ -26,6 +26,7 @@ import 'features/notifications/data/customer_notifications_api.dart';
 import 'features/payments/data/customer_payment_api.dart';
 import 'features/profile/data/account_media_picker.dart';
 import 'features/profile/data/customer_account_api.dart';
+import 'features/privacy/data/data_deletion_request_api.dart';
 import 'features/savings/data/savings_api.dart';
 import 'features/support/data/customer_support_api.dart';
 import 'routing/app_routes.dart';
@@ -56,6 +57,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
   late final LocaleController _localeController;
   late final AppReleasePolicyController _releasePolicyController;
   late final CustomerSupportApiService _supportApi;
+  late final DataDeletionRequestApiService _dataDeletionRequestApi;
 
   @override
   void initState() {
@@ -97,6 +99,9 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       languageCode: () => _localeController.locale.languageCode,
     );
     _supportApi = CustomerSupportApiService(apiClient: apiClient);
+    _dataDeletionRequestApi = DataDeletionRequestApiService(
+      apiClient: apiClient,
+    );
     _releasePolicyController = AppReleasePolicyController(
       loadPolicy: () async {
         final package = await PackageInfo.fromPlatform();
@@ -147,6 +152,7 @@ class _FinanceBaseAppState extends State<FinanceBaseApp> {
       mediaPicker: _mediaPicker,
       passwordResetFlow: _passwordResetFlow,
       supportApi: _supportApi,
+      dataDeletionRequestApi: _dataDeletionRequestApi,
     );
   }
 

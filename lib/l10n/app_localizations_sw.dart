@@ -1065,6 +1065,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get msg_Completed => 'Imekamilika';
 
   @override
+  String get msg_Review_completed => 'Ukaguzi umekamilika';
+
+  @override
   String get msg_Paid => 'Imelipwa';
 
   @override
@@ -1074,7 +1077,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get msg_Partially_paid => 'Imelipwa kwa sehemu';
 
   @override
-  String get msg_Under_review => 'Inakaguliwa';
+  String get msg_Under_review => 'Linakaguliwa';
 
   @override
   String get msg_Submitted => 'Imewasilishwa';
@@ -1411,4 +1414,110 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get msg_Dismiss => 'Ondoa';
+
+  @override
+  String get msg_Privacy_and_your_data => 'Faragha na data yako';
+
+  @override
+  String get msg_Information_we_use => 'Taarifa tunazotumia';
+
+  @override
+  String
+  get msg_FinanceBase_processes_information_you_provide_or_that_is_needed_to_serve_your_account_identity_and_contact_details_profile_and_KYC_documents_account_and_loan_records_savings_and_repayment_activity_support_conversations_notifications_and_limited_security_information_such_as_sign_in_history_and_device_or_network_details =>
+      'FinanceBase huchakata taarifa unazotoa au zinazohitajika kuhudumia akaunti yako: taarifa za utambulisho na mawasiliano, wasifu na hati za KYC, rekodi za akaunti na mikopo, miamala ya akiba na marejesho, mazungumzo ya msaada, arifa na taarifa chache za usalama kama historia ya kuingia na taarifa za kifaa au mtandao.';
+
+  @override
+  String get msg_Why_we_use_it => 'Sababu za matumizi';
+
+  @override
+  String
+  get msg_We_use_this_information_to_verify_identity_provide_and_secure_mobile_access_administer_accounts_and_financial_services_meet_regulatory_and_record_keeping_duties_prevent_fraud_respond_to_support_requests_and_maintain_the_reliability_of_the_app =>
+      'Tunatumia taarifa hizi kuthibitisha utambulisho, kutoa na kulinda ufikiaji wa simu, kusimamia akaunti na huduma za kifedha, kutimiza wajibu wa udhibiti na utunzaji wa rekodi, kuzuia udanganyifu, kujibu maombi ya msaada na kuhakikisha programu inafanya kazi vizuri.';
+
+  @override
+  String get msg_Access_and_safeguards => 'Ufikiaji na ulinzi';
+
+  @override
+  String
+  get msg_Information_is_available_to_authorized_FinanceBase_personnel_who_need_it_for_their_work_and_to_service_providers_used_to_operate_the_service_Access_controls_secure_connections_and_protected_storage_are_used_where_supported_by_the_service_Do_not_send_passwords_one_time_codes_or_payment_credentials_in_support_messages =>
+      'Taarifa hupatikana kwa wafanyakazi wa FinanceBase walioidhinishwa wanaozihitaji kwa kazi zao na watoa huduma wanaosaidia kuendesha huduma. Udhibiti wa ufikiaji, miunganisho salama na hifadhi iliyolindwa hutumika pale huduma inapounga mkono. Usitume nenosiri, msimbo wa matumizi moja au taarifa za malipo kwenye ujumbe wa msaada.';
+
+  @override
+  String get msg_Retention => 'Uhifadhi wa taarifa';
+
+  @override
+  String
+  get msg_Records_are_kept_only_as_needed_for_service_security_dispute_handling_and_applicable_financial_legal_or_regulatory_obligations_Financial_identity_fraud_prevention_and_audit_records_may_need_to_be_retained_even_when_an_account_is_no_longer_active =>
+      'Rekodi huhifadhiwa kadiri inavyohitajika kwa huduma, usalama, kushughulikia migogoro na wajibu wa kifedha, kisheria au udhibiti. Rekodi za fedha, utambulisho, kuzuia udanganyifu na ukaguzi zinaweza kuhitaji kuhifadhiwa hata akaunti isipokuwa hai.';
+
+  @override
+  String get msg_Your_choices => 'Haki na chaguo zako';
+
+  @override
+  String
+  get msg_You_can_review_permitted_profile_information_in_the_app_and_contact_support_about_your_information_You_may_submit_a_data_deletion_request_below_FinanceBase_will_review_what_can_be_deleted_or_de_identified_and_what_must_remain_under_applicable_retention_requirements_submitting_a_request_does_not_guarantee_that_every_record_can_be_erased =>
+      'Unaweza kupitia taarifa za wasifu zinazoruhusiwa kwenye programu na kuwasiliana na huduma kwa wateja kuhusu taarifa zako. Unaweza kutuma ombi la kufuta data hapa chini. FinanceBase itakagua taarifa zinazoweza kufutwa au kutotambulisha mtu na zile zinazopaswa kuhifadhiwa; kutuma ombi hakuhakikishi kuwa kila rekodi itafutwa.';
+
+  @override
+  String get msg_Data_deletion_request => 'Ombi la kufuta data';
+
+  @override
+  String
+  get msg_Request_that_FinanceBase_review_whether_eligible_personal_data_can_be_deleted_or_de_identified_Financial_and_other_legally_required_records_may_be_retained =>
+      'Omba FinanceBase ichunguze kama data binafsi inayostahili inaweza kufutwa au kutotambulisha mtu. Rekodi za kifedha na nyingine zinazotakiwa kisheria zinaweza kuhifadhiwa.';
+
+  @override
+  String get msg_Request_service_is_not_available_right_now =>
+      'Huduma ya maombi haipatikani kwa sasa.';
+
+  @override
+  String get msg_Request_status => 'Hali ya ombi';
+
+  @override
+  String get msg_Request_data_deletion => 'Omba kufutwa kwa data';
+
+  @override
+  String
+  get msg_This_in_app_notice_describes_the_customer_app_data_practices_Contact_support_for_questions_about_a_specific_record_or_request =>
+      'Taarifa hii inaeleza matumizi ya data katika programu ya wateja. Wasiliana na huduma kwa wateja ukiwa na swali kuhusu rekodi au ombi maalum.';
+
+  @override
+  String get msg_Request_your_data_deletion => 'Omba kufutwa kwa data yako';
+
+  @override
+  String
+  get msg_Your_request_will_be_reviewed_by_FinanceBase_This_does_not_immediately_close_your_account_or_remove_records_that_must_be_retained_for_financial_legal_fraud_prevention_or_audit_purposes =>
+      'Ombi lako litakaguliwa na FinanceBase. Halitafunga akaunti yako mara moja wala kuondoa rekodi zinazopaswa kuhifadhiwa kwa sababu za kifedha, kisheria, kuzuia udanganyifu au ukaguzi.';
+
+  @override
+  String get msg_Submit_request => 'Tuma ombi';
+
+  @override
+  String get msg_Your_request_was_submitted_for_review =>
+      'Ombi lako limetumwa kwa ukaguzi.';
+
+  @override
+  String get msg_Unable_to_load_your_request_Please_try_again =>
+      'Imeshindwa kupakia ombi lako. Tafadhali jaribu tena.';
+
+  @override
+  String get msg_Unable_to_submit_your_request_Please_try_again =>
+      'Imeshindwa kutuma ombi lako. Tafadhali jaribu tena.';
+
+  @override
+  String get msg_Pending_review => 'Linasubiri ukaguzi';
+
+  @override
+  String get msg_Some_records_must_be_retained =>
+      'Baadhi ya rekodi lazima zihifadhiwe';
+
+  @override
+  String get msg_Request_not_approved => 'Ombi halijaidhinishwa';
+
+  @override
+  String get msg_Loading_your_request => 'Inapakia ombi lako...';
+
+  @override
+  String get msg_Last_updated_December_1_2026 =>
+      'Ilisasishwa mwisho: 1 Desemba 2026';
 }

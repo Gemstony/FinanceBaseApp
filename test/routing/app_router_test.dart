@@ -55,7 +55,7 @@ void main() {
     tokenCompleter.complete(null);
     await tester.pumpAndSettle();
 
-    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(find.text('Your Institution'), findsOneWidget);
   });
 
   testWidgets('redirects authenticated customers away from sign in', (
@@ -101,11 +101,15 @@ void main() {
     await tester.pumpAndSettle();
     router.go(AppRoutes.profile);
     await tester.pumpAndSettle();
-    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(find.text('Your Institution'), findsOneWidget);
 
     router.go(AppRoutes.documents);
     await tester.pumpAndSettle();
-    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(find.text('Your Institution'), findsOneWidget);
+
+    router.go(AppRoutes.privacyPolicy);
+    await tester.pumpAndSettle();
+    expect(find.text('Your Institution'), findsOneWidget);
   });
 
   testWidgets('main navigation has five grouped sections', (tester) async {
@@ -258,7 +262,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.token, isNull);
-    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(find.text('Your Institution'), findsOneWidget);
   });
 
   testWidgets('logout clears the local session when the API is unavailable', (
@@ -290,7 +294,7 @@ void main() {
     expect(authApi.requests, ['logout']);
     expect(storage.token, isNull);
     expect(session.isAuthenticated, isFalse);
-    expect(find.text('Your finances,\nwithin reach.'), findsOneWidget);
+    expect(find.text('Your Institution'), findsOneWidget);
     expect(
       find.text(
         'Signed out on this device. Reconnect to revoke your server session.',

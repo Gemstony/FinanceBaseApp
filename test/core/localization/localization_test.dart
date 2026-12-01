@@ -17,6 +17,7 @@ void main() {
 
     expect(controller.locale, const Locale('sw'));
     expect(find.text('Ingia'), findsOneWidget);
+    expect(find.text('Faragha na data yako'), findsOneWidget);
 
     await tester.tap(find.byType(DropdownButton<Locale>));
     await tester.pumpAndSettle();
@@ -24,6 +25,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Privacy and your data'), findsOneWidget);
     expect(storage.languageCode, 'en');
   });
 
@@ -61,7 +63,11 @@ class _LocaleHarness extends StatelessWidget {
         home: const Scaffold(
           body: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [LocalizedText('Sign in'), LocaleSelector()],
+            children: [
+              LocalizedText('Sign in'),
+              LocalizedText('Privacy and your data'),
+              LocaleSelector(),
+            ],
           ),
         ),
       ),
