@@ -74,7 +74,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return _AuthPageFrame(
       eyebrow: 'WELCOME BACK',
-      title: 'Your finances,\nwithin reach.',
+      title: InstitutionBrand.name,
       subtitle:
           'Sign in with the customer number registered with ${InstitutionBrand.name}.',
       children: [
@@ -1132,12 +1132,13 @@ class _AuthPageFrame extends StatelessWidget {
                             padding: const EdgeInsets.all(5),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: Icon(
-                                Icons.account_balance_rounded,
-                                size: 64,
-                                color: Theme.of(context).colorScheme.primary,
+                              child: Image.asset(
+                                InstitutionBrand.logoAssetPath,
+                                width: 64,
+                                height: 64,
+                                fit: BoxFit.contain,
                                 semanticLabel: AppStrings.of(context)
-                                    .text('Institution account'),
+                                    .text('${InstitutionBrand.name} logo'),
                               ),
                             ),
                           ),

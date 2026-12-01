@@ -13,6 +13,7 @@ import '../data/account_media_picker.dart';
 import '../data/customer_account_api.dart';
 import '../data/customer_profile.dart';
 import '../data/login_history_item.dart';
+import '../../notifications/presentation/notification_center_controller.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({
@@ -129,6 +130,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final unreadNotifications =
+        NotificationCenterScope.maybeOf(context)?.unreadCount ?? 0;
+
     return Scaffold(
       appBar: AppBar(
         title: const LocalizedText('My profile'),
@@ -228,7 +232,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.notifications_outlined),
+                        leading: Badge(
+                          isLabelVisible: unreadNotifications > 0,
+                          label: LocalizedText(
+                            unreadNotifications > 99
+                                ? '99+'
+                                : '$unreadNotifications',
+                          ),
+                          child: const Icon(Icons.notifications_outlined),
+                        ),
                         title: const LocalizedText('Notifications'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.notifications),

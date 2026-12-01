@@ -29,7 +29,16 @@ void main() {
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.account_balance_rounded), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/site_logo.png',
+      ),
+      findsOneWidget,
+    );
     await tester.ensureVisible(find.text('Sign in').last);
     await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();

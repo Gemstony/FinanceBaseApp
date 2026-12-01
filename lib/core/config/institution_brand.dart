@@ -3,4 +3,6 @@ abstract final class InstitutionBrand {
     'INSTITUTION_NAME',
     defaultValue: 'Your Institution',
   );
+
+  static const logoAssetPath = 'assets/images/site_logo.png';
 }

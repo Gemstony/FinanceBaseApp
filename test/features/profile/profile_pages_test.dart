@@ -11,10 +11,12 @@ import 'package:financebaseapp/features/profile/data/account_media_picker.dart';
 import 'package:financebaseapp/features/profile/data/customer_account_api.dart';
 import 'package:financebaseapp/features/profile/data/login_history_item.dart';
 import 'package:financebaseapp/features/profile/data/paginated_result.dart';
+import 'package:financebaseapp/features/notifications/data/customer_notifications_api.dart';
 import 'package:financebaseapp/routing/app_routes.dart';
 
 import '../../helpers/fake_auth_api.dart';
 import '../../helpers/fake_customer_account_api.dart';
+import '../../helpers/fake_customer_notifications_api.dart';
 
 void main() {
   testWidgets(
@@ -234,6 +236,43 @@ void main() {
     );
   });
 
+  testWidgets('notifications profile link shows the unread-count badge', (
+    tester,
+  ) async {
+    final session = AuthSession(
+      tokenStorage: _MemoryTokenStorage('customer-token'),
+    );
+    await session.restoration;
+    final accountApi = FakeCustomerAccountApi();
+    final notificationsApi = FakeCustomerNotificationsApi()..unreadCount = 7;
+    final router = _router(
+      session,
+      accountApi,
+      FakeAccountMediaPicker(),
+      notificationsApi: notificationsApi,
+    );
+    addTearDown(router.dispose);
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.profile);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Notifications'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    final notificationsTile = find.widgetWithText(ListTile, 'Notifications');
+    expect(notificationsTile, findsOneWidget);
+    expect(
+      find.descendant(of: notificationsTile, matching: find.text('7')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('login history loads another page on demand', (tester) async {
     final session = AuthSession(
       tokenStorage: _MemoryTokenStorage('customer-token'),
@@ -285,13 +324,15 @@ void main() {
 GoRouter _router(
   AuthSession session,
   CustomerAccountApi accountApi,
-  AccountMediaPicker mediaPicker,
-) {
+  AccountMediaPicker mediaPicker, {
+  CustomerNotificationsApi? notificationsApi,
+}) {
   return AppRouter.create(
     authSession: session,
     authApi: FakeAuthApi(),
     accountApi: accountApi,
     mediaPicker: mediaPicker,
+    notificationsApi: notificationsApi,
     passwordResetFlow: PasswordResetFlow(),
   );
 }

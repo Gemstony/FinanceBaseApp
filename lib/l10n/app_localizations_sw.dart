@@ -204,7 +204,7 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String
   get msg_Enter_your_customer_number_We_will_send_a_one_time_code_to_the_phone_number_already_on_your_account =>
-      'Weka namba ya mteja. Tutatuma msimbo wa mara moja kwenye simu iliyosajiliwa.';
+      'Weka namba yako ya usajili. Tutatuma msimbo wa mara moja kwenye namba yako ya simu iliyosajiliwa.';
 
   @override
   String get msg_Use_a_different_customer_number =>
@@ -648,7 +648,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get msg_ACCOUNT_RECOVERY => 'UREJESHAJI WA AKAUNTI';
 
   @override
-  String get msg_Enter_your_customer_number => 'Weka namba yako ya mteja.';
+  String get msg_Enter_your_customer_number => ' yako ya mteja.';
 
   @override
   String get msg_Create_your_password => 'Tengeneza\nnenosiri lako.';
@@ -747,7 +747,7 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String
   get msg_Enter_your_customer_number_If_the_account_is_eligible_a_reset_code_will_be_sent_to_the_phone_number_on_file =>
-      'Weka namba ya mteja. Ikiwa akaunti inastahili, tutatuma msimbo wa kuweka upya kwenye simu iliyosajiliwa.';
+      'Weka namba yako ya usajili. tutatuma msimbo wa kuweka upya kwenye namba yako ya simu iliyosajiliwa.';
 
   @override
   String get msg_Submitting_is_not_approval =>
@@ -869,7 +869,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get msg_Checking => 'Inakagua...';
 
   @override
-  String get msg_Available_products => 'Bidhaa zinazopatikana';
+  String get msg_Available_products => 'Aina ya mikopo inayo patikana';
 
   @override
   String get msg_No_expiry_information_was_provided =>
